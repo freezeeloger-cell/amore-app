@@ -506,6 +506,33 @@
     .fn-sea{padding-right:64px}
     .fn-who{display:inline-block;font-size:10.5px;font-weight:800;padding:2px 8px;border-radius:99px;margin-left:6px;vertical-align:1px;background:var(--soft);color:var(--fg2)}
     .fn-who.we{background:var(--ok-soft);color:var(--ok)}
+    .fn-st-h{font-size:12px;font-weight:800;color:var(--fg3);text-transform:uppercase;letter-spacing:.6px;margin:16px 2px 8px}
+    .fn-st{background:var(--card);border-radius:var(--r-md);box-shadow:var(--sh);padding:12px 14px;margin-bottom:8px;display:flex;gap:11px;align-items:flex-start;cursor:pointer}
+    .fn-st-ic{flex:0 0 34px;height:34px;border-radius:17px;background:var(--soft);display:flex;align-items:center;justify-content:center;font-size:14px}
+    .fn-st-n{font-size:13.5px;font-weight:800;color:var(--fg);line-height:1.25}
+    .fn-st-n span{font-weight:700;color:var(--fg3)}
+    .fn-st-t{font-size:12.5px;color:var(--fg2);margin-top:3px;line-height:1.4;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+    .fn-vs{display:flex;gap:8px;overflow-x:auto;-webkit-overflow-scrolling:touch;margin:0 -20px;padding:0 20px 4px;scrollbar-width:none}
+    .fn-vs::-webkit-scrollbar{display:none}
+    .fn-vt{flex:0 0 112px;height:150px;border-radius:14px;overflow:hidden;position:relative;background:#111 center/cover no-repeat;cursor:pointer}
+    .fn-vt video{width:100%;height:100%;object-fit:cover;display:block;pointer-events:none}
+    .fn-vt i{position:absolute;left:50%;top:50%;width:34px;height:34px;margin:-17px 0 0 -17px;border-radius:17px;background:rgba(255,255,255,.92);display:flex;align-items:center;justify-content:center;font-style:normal;font-size:13px;color:#111;padding-left:2px}
+    .fn-vt b{position:absolute;left:0;right:0;bottom:0;padding:16px 8px 7px;font-size:11px;font-weight:800;color:#fff;line-height:1.2;background:linear-gradient(transparent,rgba(0,0,0,.75))}
+    .fn-vov{position:fixed;left:0;top:0;right:0;bottom:0;z-index:99999;background:rgba(0,0,0,.92);display:flex;align-items:center;justify-content:center}
+    .fn-vov video{max-width:94vw;max-height:82vh;border-radius:14px;background:#000}
+    .fn-vov span{position:absolute;top:calc(14px + var(--safe-top,0px));right:16px;width:38px;height:38px;border-radius:19px;background:rgba(255,255,255,.16);color:#fff;display:flex;align-items:center;justify-content:center;font-size:17px}
+    .fn-st.full .fn-st-t{display:block;-webkit-line-clamp:unset;overflow:visible}
+    .fn-st-v{width:100%;border-radius:var(--r-md);margin:-2px 0 8px;background:#000;max-height:60vh}
+    .fn-mt-num{font-size:44px;font-weight:800;letter-spacing:-1.5px;color:var(--fg);text-align:center;line-height:1}
+    .fn-mt-cap{font-size:15px;font-weight:800;color:var(--fg);text-align:center;margin-top:6px}
+    .fn-mt-chips{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:14px}
+    .fn-mt-chips span{background:var(--soft);border-radius:999px;padding:6px 11px;font-size:12px;font-weight:700;color:var(--fg2)}
+    .fn-mt-h{font-size:12px;font-weight:800;color:var(--fg3);text-transform:uppercase;letter-spacing:.6px;margin:20px 2px 8px}
+    .fn-mt-card{background:var(--card);border-radius:var(--r-md);box-shadow:var(--sh);padding:13px 15px;margin-bottom:8px;animation:fnpop .35s var(--ease) both}
+    .fn-mt-co{font-size:14.5px;font-weight:800;color:var(--fg);line-height:1.25}
+    .fn-mt-meta{font-size:12.5px;color:var(--fg2);margin-top:3px;font-weight:600}
+    .fn-mt-lock{font-size:12.5px;color:var(--fg3);margin-top:7px;font-weight:700;letter-spacing:.5px}
+    .fn-mt-sk{height:62px;border-radius:var(--r-md);background:var(--soft);margin-bottom:8px;opacity:.7}
     .fn-how{background:var(--soft);border-radius:var(--r-md);padding:14px 16px;margin-bottom:12px;font-size:13px;line-height:1.5;color:var(--fg2)}
     .fn-how b{display:block;color:var(--fg);font-size:13.5px;margin-bottom:4px}
     .fn-mcard{background:var(--card);box-shadow:var(--sh-lg);border-radius:var(--r);padding:20px;text-align:center;animation:fnpop .4s var(--ease) both}
@@ -779,19 +806,27 @@
       </div>
       <div class="fn-foot"><button class="fn-btn fn-primary" onclick="fnYes()">Да, я готов 👊</button><div class="fn-skip" onclick="fnStartFree('commit')">Пока не готов. Начну с бесплатного</div></div>
     </div>
+    <!-- 6б. подборка компаний под человека: цифры с сервера из живой базы, контакты скрыты -->
+    <div class="fn-screen" id="fn-match">
+      <div class="fn-bk" onclick="fnGo('commit')">‹ Назад</div>
+      <div class="fn-body" id="fn-matchBox" style="padding-top:calc(58px + var(--safe-top,0px))"></div>
+      <div class="fn-foot"><button class="fn-btn fn-primary" id="fn-matchBtn" onclick="fnMatchOpen()">Открыть все →</button></div>
+    </div>
     <!-- 7. цена -->
     <div class="fn-screen" id="fn-offer">
-      <div class="fn-bk" onclick="fnGo('commit')">‹ Назад</div>
+      <div class="fn-bk" onclick="fnOfferBack()">‹ Назад</div>
       <div class="fn-body" style="padding-top:calc(58px + var(--safe-top,0px))">
         <div class="fn-oh" id="fn-offerTitle">Начинаем по твоему плану?</div>
         <div class="fn-osub" id="fn-offerSub">Всё, что нужно для первого контракта, в одном месте.</div>
+        <div id="fn-offerStories"></div>
+        <div style="margin-top:16px" id="fn-offerPay"></div>
+        <div class="fn-season" id="fn-offerGuar" style="margin-top:10px">🛡️ <div><b>Гарантия.</b> <span id="fn-offerGuarTxt"></span></div></div>
         <div class="fn-plan" style="padding:8px 18px">
           <div class="fn-feat"><span class="fn-fi">✓</span> <span id="fn-offerMentor">Ментор-практик по твоему направлению</span></div>
-          <div class="fn-feat"><span class="fn-fi">✓</span> База 5 600 работодателей Норвегии, Дании, Британии</div>
+          <div class="fn-feat"><span class="fn-fi">✓</span> <span id="fn-offerBase">База 5 700 контактов работодателей: Норвегия, Дания, Британия, Исландия</span></div>
           <div class="fn-feat"><span class="fn-fi">✓</span> Отклики работодателям прямо из приложения</div>
           <div class="fn-feat"><span class="fn-fi">✓</span> Помощь с документами и резюме</div>
         </div>
-        <div style="margin-top:16px" id="fn-offerPay"></div>
         <div class="fn-season" id="fn-season" style="display:none">🗓️ <div><b>Крабовый сезон стартует в январе.</b> Документы и поиск судна — это месяцы. Кто готовится сейчас — тот в январе в море.</div></div>
       </div>
       <div class="fn-foot">
@@ -955,7 +990,7 @@ var TRIBUTE_MASS_URL = "https://t.me/tribute/app?startapp=s113I";
     var guestConfirmed = false; // сервер точно сказал: подписки нет. Только тогда можно показывать воронку и цену
     var memberKnown = false; // пока не проверили доступ — не показываем гостевые блоки (чтобы не мигали участнику)
 
-    var FLAG = { "Норвегия": "🇳🇴", "Дания": "🇩🇰", "Британия": "🇬🇧" };
+    var FLAG = { "Норвегия": "🇳🇴", "Дания": "🇩🇰", "Британия": "🇬🇧", "Ирландия": "🇮🇪", "Исландия": "🇮🇸", "США": "🇺🇸", "Германия": "🇩🇪", "Греция": "🇬🇷", "Нидерланды": "🇳🇱", "Украина": "🇺🇦", "Польша": "🇵🇱", "Латвия": "🇱🇻", "Литва": "🇱🇹", "Эстония": "🇪🇪", "Кипр": "🇨🇾" };
     var DIRS = ["Все", "Рыболовные суда", "Замывка трюмов", "Яхты", "Торговый флот"];
     var CNTS = ["Все", "Норвегия", "Дания", "Британия"];
     var PLAN_DIRS = [
@@ -2138,8 +2173,139 @@ var TRIBUTE_MASS_URL = "https://t.me/tribute/app?startapp=s113I";
     }
     window.rvVidFail=function(v){ try{ var c=v.closest('.fn-rev')||v.closest('.review'); if(c) c.style.display='none'; }catch(e){} };
     window.fnPlayRev=function(i){ var r=(window.__fnRev||[])[i]; if(r&&r.videoId){ track('fn_review_play'); playVid(r.videoId, r.name); } };
+    // Истории участников для экрана цены и подборки: берём из тех же отзывов (/reviews), тексты как есть, ничего не дописываем.
+    function fnStories(max, onlyKw){
+      var hasText=function(r){ return r.text && String(r.text).trim().length>20; };
+      var playable=function(r){ return (r.type==='video'&&r.videoId)||(r.type==='tgvideo'&&r.video); };
+      var pool=(REVIEWS||[]).filter(function(r){ return r && (hasText(r)||playable(r)); });
+      var kw=onlyKw||FN_REV_KW[fnState.direction];
+      var mine=kw?pool.filter(function(r){ return kw.test(r.dir||''); }):pool;
+      // сначала истории с текстом; видео без подписи — только если текстовых не хватает
+      var named=function(r){ return hasText(r) && !!fnStoryName(r); };
+      mine=mine.filter(named).concat(mine.filter(function(r){ return hasText(r)&&!named(r); }), mine.filter(function(r){ return !hasText(r); }));
+      if(onlyKw){ var lad=mine.filter(function(r){ return /краб/i.test(r.text||''); }); mine=lad.concat(mine.filter(function(r){ return lad.indexOf(r)<0; })); }
+      if(!onlyKw && fnState.direction==='crab'){   // для краба первой ставим историю про фабрику: это реальный первый шаг
+        var fab=mine.filter(function(r){ return /фабрик/i.test(r.dir||''); }), rest=mine.filter(function(r){ return !/фабрик/i.test(r.dir||''); });
+        fab.sort(function(x,y){ return (/краб/i.test(y.text||'')?1:0)-(/краб/i.test(x.text||'')?1:0); });
+        mine=fab.slice(0,1).concat(rest.slice(0,1), fab.slice(1), rest.slice(1));
+      }
+      return mine.slice(0,max);
+    }
+    function fnStoryName(r){ var n=String(r.name||'').trim(); return (n.length<3||/^участник/i.test(n))?'':n; }
+    function fnStoriesHTML(list, title, full){
+      if(!list.length) return '';
+      window.__fnSt=list;
+      var h='<div class="fn-st-h">'+title+'</div>';
+      list.forEach(function(r,i){
+        var playable=(r.type==='video'&&r.videoId)||(r.type==='tgvideo'&&r.video), img=r.photo||(isImgFile(r.link)?r.link:'');
+        var nm=fnStoryName(r), t=String(r.text||'').replace(/\s+/g,' ').trim(); if(!full && t.length>120) t=t.slice(0,117)+'…';
+        if(!t) t='Видео-отзыв участника';
+        h+='<div class="fn-st'+(full?' full':'')+'" onclick="fnStoryOpen('+i+',this)"><div class="fn-st-ic">'+(playable?'▶':(img?'🖼':'💬'))+'</div><div>'
+          +'<div class="fn-st-n">'+(nm?esc(nm):'')+(r.dir?(nm?' <span>· ':'<span>')+esc(r.dir)+'</span>':'')+'</div>'
+          +'<div class="fn-st-t">'+esc(t)+'</div></div></div>';
+      });
+      return h;
+    }
+    // Экран цены: видео-отзывы по направлению лентой (сами видео на виду), под ней — одна текстовая история, если есть.
+    function fnOfferProofHTML(){
+      var kw=FN_REV_KW[fnState.direction], pool=(REVIEWS||[]).filter(function(r){ return r && (!kw || kw.test(r.dir||'')); });
+      var vids=pool.filter(function(r){ return (r.type==='video'&&r.videoId)||(r.type==='tgvideo'&&r.video); });
+      vids=vids.filter(function(r){ return !!fnStoryName(r); }).concat(vids.filter(function(r){ return !fnStoryName(r); })).slice(0,8);
+      var txt=pool.filter(function(r){ return vids.indexOf(r)<0 && r.text && String(r.text).trim().length>20 && fnStoryName(r); });
+      if(fnState.direction==='crab') txt.sort(function(x,y){ return (/краб/i.test(y.text||'')?1:0)-(/краб/i.test(x.text||'')?1:0); });
+      txt=vids.length?[]:txt.slice(0,2);   // текстовые истории — только если видео по направлению нет, иначе цена уезжает под кнопку
+      if(!vids.length && !txt.length) return '';
+      window.__fnVid=vids;
+      var h='<div class="fn-st-h">Кто уже устроился</div>';
+      if(vids.length){
+        h+='<div class="fn-vs">';
+        vids.forEach(function(r,i){
+          var nm=fnStoryName(r), yt=(r.type==='video'&&r.videoId);
+          h+='<div class="fn-vt" onclick="fnVidOpen('+i+')"'+(yt?' style="background-image:url(https://img.youtube.com/vi/'+esc(r.videoId)+'/hqdefault.jpg)"':'')+'>'
+            +(yt?'':'<video src="'+esc(r.video)+'#t=0.1" preload="metadata" muted playsinline webkit-playsinline onerror="this.parentNode.style.display=\'none\'"></video>')
+            +'<i>▶</i>'+(nm?'<b>'+esc(nm)+'</b>':'')+'</div>';
+        });
+        h+='</div>';
+      }
+      if(txt.length){ var keep=window.__fnSt; h+=fnStoriesHTML(txt,'').replace('<div class="fn-st-h"></div>','<div style="height:8px"></div>'); if(!txt.length) window.__fnSt=keep; }
+      return h;
+    }
+    window.fnVidOpen=function(i){
+      var r=(window.__fnVid||[])[i]; if(!r) return; track('fn_story_open',{dir:r.dir||'',v:1});
+      if(r.type==='video'&&r.videoId){ playVid(r.videoId, r.name); return; }
+      var ov=document.createElement('div'); ov.className='fn-vov';
+      var v=document.createElement('video'); v.src=r.video; v.controls=true; v.autoplay=true; v.setAttribute('playsinline',''); v.setAttribute('webkit-playsinline','');
+      var x=document.createElement('span'); x.textContent='✕';
+      var close=function(){ try{ v.pause(); }catch(e){} if(ov.parentNode) ov.parentNode.removeChild(ov); };
+      ov.onclick=function(e){ if(e.target!==v) close(); }; v.onerror=close;
+      ov.appendChild(v); ov.appendChild(x); document.body.appendChild(ov);
+    };
+    window.fnStoryOpen=function(i,el){
+      var r=(window.__fnSt||[])[i]; if(!r) return; track('fn_story_open',{dir:r.dir||''});
+      if(r.type==='video'&&r.videoId){ playVid(r.videoId, r.name); return; }
+      if(r.type==='tgvideo'&&r.video){
+        var nx=el.nextElementSibling; if(nx&&nx.className==='fn-st-v'){ nx.parentNode.removeChild(nx); return; }
+        var v=document.createElement('video'); v.className='fn-st-v'; v.src=r.video; v.controls=true; v.autoplay=true; v.setAttribute('playsinline',''); v.setAttribute('webkit-playsinline','');
+        v.onerror=function(){ if(v.parentNode) v.parentNode.removeChild(v); };
+        el.parentNode.insertBefore(v, el.nextSibling); return;
+      }
+      var src=r.photo?r.photo:(isImgFile(r.link)?r.link:''); var im=String(src).split(/[,\n;]+/).map(function(x){return x.trim();}).filter(function(x){return x;})[0];
+      if(im) openImg(im);
+    };
     window.fnCommit=function(){ track('fn_step',{s:'commit'}); fnGo('commit'); };
-    window.fnYes=function(){ track('fn_yes'); hap('select'); fnOffer(); };
+    window.fnYes=function(){ track('fn_yes'); hap('select'); fnMatch(); };
+    // Подборка под человека перед ценой. Для замывки и яхт контактов в базе нет — туда ведёт ментор, экран пропускаем.
+    var fnMatchShown=false;
+    function fnNum(n){ return String(n).replace(/\B(?=(\d{3})+(?!\d))/g,'\u202F'); }
+    function fnMatchPassport(){
+      var d=fnState.direction, c=fnState.citizenship;
+      if(d==='merch') return 'Торговый флот берёт с любым паспортом.';
+      if(c==='eu') return 'С паспортом ЕС в Норвегии, Дании, Исландии и Ирландии можно работать без визы.';
+      return 'С твоим паспортом нужна рабочая виза. Её делают по приглашению работодателя, поэтому всё начинается с откликов.';
+    }
+    function fnMatch(){
+      if(!fnAllowed()){ fnForceClose(); return; }
+      var d=fnState.direction||'any';
+      if(d!=='crab' && d!=='merch' && d!=='any'){ fnMatchShown=false; fnOffer(); return; }
+      var box=document.getElementById('fn-matchBox'), btn=document.getElementById('fn-matchBtn');
+      box.innerHTML='<div class="fn-mt-cap" style="margin:26px 0 18px">Смотрю, какие компании подходят тебе…</div><div class="fn-mt-sk"></div><div class="fn-mt-sk"></div><div class="fn-mt-sk"></div>';
+      btn.style.visibility='hidden';
+      fnMatchShown=true; fnGo('match');
+      var done=false, bail=function(){ if(done) return; done=true; fnMatchShown=false; fnOffer(); };
+      var timer=setTimeout(bail, 6000);   // сервер молчит — не держим человека, идём к цене как раньше
+      fetch(BACKEND_URL+'/match',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({dir:d, cit:fnState.citizenship||''})})
+        .then(function(r){return r.json();}).then(function(m){
+          if(done) return;
+          if(!m||!m.ok||!m.total||!(m.samples||[]).length){ clearTimeout(timer); bail(); return; }
+          done=true; clearTimeout(timer);
+          var h='<div class="fn-mt-num">'+fnNum(m.total)+'</div><div class="fn-mt-cap">'+(d==='any'?'компаний в базе AMORE':'компаний под твоё направление')+'</div>';
+          h+='<div class="fn-mt-chips">';
+          (m.countries||[]).forEach(function(c){ h+='<span>'+(FLAG[c[0]]?FLAG[c[0]]+' ':'')+esc(c[0])+' '+fnNum(c[1])+'</span>'; });
+          h+='</div><div class="fn-mt-chips" style="margin-top:6px">';
+          if(m.phone) h+='<span>📞 с телефоном '+fnNum(m.phone)+'</span>';
+          if(m.email) h+='<span>✉️ с почтой '+fnNum(m.email)+'</span>';
+          if(m.big) h+='<span>🚢 суда от 28 м: '+fnNum(m.big)+'</span>';
+          h+='</div>';
+          if(d==='crab' && (m.factories||m.farms)) h+='<div class="fn-how" style="margin-top:16px"><b>Честно про краб</b>Сразу на краболов попадают редко. Реальный первый шаг в Норвегию — рыбная фабрика или ферма: в базе '+fnNum(m.factories||0)+' фабрик и '+fnNum(m.farms||0)+' ферм.</div>';
+          if(d==='crab'){ var fs=fnStories(1,/фабрик/i); if(fs.length) h+=fnStoriesHTML(fs,'Так уже сделали',true); }
+          h+='<div class="fn-mt-h">Вот три из них</div>';
+          m.samples.forEach(function(s,i){
+            var meta=[]; if(s.type) meta.push(esc(s.type));
+            if(s.length) meta.push((s.vessels>1?(s.vessels+' судна, до '):'судно ')+Math.round(s.length)+' м');
+            if(s.employees) meta.push(fnNum(s.employees)+' сотрудников');
+            h+='<div class="fn-mt-card" style="animation-delay:'+(i*0.08)+'s"><div class="fn-mt-co">'+esc(s.company)+(s.country?' · '+(FLAG[s.country]?FLAG[s.country]+' ':'')+esc(s.country):'')+'</div>'
+              +(meta.length?'<div class="fn-mt-meta">'+meta.join(' · ')+'</div>':'')
+              +'<div class="fn-mt-lock">📞 ••••••••&nbsp;&nbsp;&nbsp;✉️ ••••••••</div></div>';
+          });
+          h+='<div class="fn-how" style="margin-top:12px">'+esc(fnMatchPassport())+'</div>';
+          box.innerHTML=h; box.scrollTop=0;
+          btn.innerHTML='Открыть все '+fnNum(m.total)+' →'; btn.style.visibility='visible';
+          var ob=document.getElementById('fn-offerBase'); if(ob&&d!=='any') ob.textContent=fnNum(m.total)+' компаний под твоё направление, контакты напрямую';
+          track('fn_step',{s:'match',dir:d,n:m.total});
+        }).catch(function(){ clearTimeout(timer); bail(); });
+    }
+    window.fnMatchOpen=function(){ track('fn_match_open'); hap('select'); fnOffer(); };
+    window.fnOfferBack=function(){ fnGo(fnMatchShown?'match':'commit'); };
     function fnOffer(){
       if(!fnAllowed()){ fnForceClose(); return; }
       var dir=fnDir(), m=fnMentorObj(), when=fnDateTxt();
@@ -2148,6 +2314,9 @@ var TRIBUTE_MASS_URL = "https://t.me/tribute/app?startapp=s113I";
       document.getElementById('fn-offerSub').textContent=fnState.direction==='any'?'Сначала ментор поможет выбрать направление. Дальше идём по шагам.':('Твоё направление: '+dir.n+'. Всё для первого контракта в одном месте.');
       document.getElementById('fn-offerMentor').textContent='Твой ментор: '+m.name;
       document.getElementById('fn-offerPay').innerHTML=priceTilesHTML();
+      var proof=fnOfferProofHTML(); document.getElementById('fn-offerStories').innerHTML=proof;
+      document.getElementById('fn-offerGuarTxt').textContent=GUARANTEE_TXT+'.';
+      if(proof) track('fn_stories',{n:(window.__fnVid||[]).length});
       document.getElementById('fn-season').style.display=(fnState.direction==='crab')?'flex':'none';
       document.querySelectorAll('.pay-btn-l').forEach(function(b){ b.textContent=payBtnLabel(); });
       try{ localStorage.setItem('amore_fn_offer',FUNNEL_VERSION); }catch(e){}
