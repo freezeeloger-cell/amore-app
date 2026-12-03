@@ -834,6 +834,16 @@
         <div class="fn-skip" onclick="fnStartFree('offer')">Сначала попробую бесплатно: резюме, 5 контактов, 3 отклика</div>
       </div>
     </div>
+    <!-- 8. выход: крестик не закрывает молча, а показывает человеку его результат -->
+    <div class="fn-screen" id="fn-exit">
+      <div class="fn-hero">
+        <div class="fn-badge">📌</div>
+        <div class="fn-h" id="fn-exitH">Твой план сохранён</div>
+        <div class="fn-d" id="fn-exitD"></div>
+        <div id="fn-exitBox" style="width:100%;max-width:420px;margin-top:20px;text-align:left"></div>
+      </div>
+      <div class="fn-foot"><button class="fn-btn fn-primary" id="fn-exitBtn" onclick="fnExitBack()">Вернуться к плану →</button><div class="fn-skip" onclick="fnStartFree('exit')">Начать бесплатно: резюме, 5 контактов, 3 отклика</div></div>
+    </div>
   </div>
 
   <div class="stv" id="stv">
@@ -1044,7 +1054,7 @@ var TRIBUTE_MASS_URL = "https://t.me/tribute/app?startapp=s113I";
     var curV='home';
     function updateBackBtn(){
       if(!tg||!tg.BackButton)return;
-      try{ if(navHist.length>0 || (curV==='inbox' && inboxCur!==null)) tg.BackButton.show(); else tg.BackButton.hide(); }catch(e){}
+      try{ if(fnIsOpen() || navHist.length>0 || (curV==='inbox' && inboxCur!==null)) tg.BackButton.show(); else tg.BackButton.hide(); }catch(e){}
     }
     window.goBack=function(){
       if(curV==='inbox' && inboxCur!==null){ inboxCur=null; renderInbox(); updateBackBtn(); return; }
@@ -1246,7 +1256,7 @@ var TRIBUTE_MASS_URL = "https://t.me/tribute/app?startapp=s113I";
       var html='';
       html+=highlightsHTML();
       if(!memberKnown){ html+='<div class="skel skel-card"></div>'; }
-      if(memberKnown){ html+=trialBarHTML()+memberPathHTML(); }
+      if(memberKnown){ html+=trialBarHTML()+fnPlanCardHTML()+memberPathHTML(); }
       html+='<div class="bento">';
       html+='<div class="tile" onclick="switchView(\'contacts\')"><div class="ti">'+ico('anchor')+'</div><b class="n" id="tile-base">5 600</b><small>работодателей в базе</small></div>';
       var unread=(INBOX&&INBOX.unread)||0, live=(INBOX&&INBOX.live)||0;
@@ -1801,7 +1811,7 @@ var TRIBUTE_MASS_URL = "https://t.me/tribute/app?startapp=s113I";
           html+='<div class="rv-thumb" style="background-image:url(https://img.youtube.com/vi/'+r.videoId+'/hqdefault.jpg)" onclick="playReview('+i+')"><div class="play">▶</div></div>';
           if(r.text)html+='<div class="rv-text" style="margin-top:10px">'+esc(r.text)+'</div>';
         } else if(r.type==='tgvideo'&&r.video){
-          html+='<video class="rv-tgv'+(r.round?' round':'')+'" src="'+esc(r.video)+'" controls playsinline webkit-playsinline preload="metadata" onerror="rvVidFail(this)"></video>';
+          html+='<video class="rv-tgv'+(r.round?' round':'')+'" src="'+esc(r.video)+'#t=0.1" controls playsinline webkit-playsinline preload="metadata" onerror="rvVidFail(this)"></video>';
           if(r.text)html+='<div class="rv-text" style="margin-top:10px">'+esc(r.text)+'</div>';
         } else if(r.type==='audio'&&r.link){
           if(r.text)html+='<div class="rv-text">'+esc(r.text)+'</div>';
@@ -1997,6 +2007,63 @@ var TRIBUTE_MASS_URL = "https://t.me/tribute/app?startapp=s113I";
     function fnSaveState(){ try{ localStorage.setItem('amore_fn_state',JSON.stringify(fnState)); }catch(e){} }
     function fnLoadState(){ try{ var o=JSON.parse(localStorage.getItem('amore_fn_state')||'{}'); return (o&&typeof o==='object')?o:{}; }catch(e){ return {}; } }
     function fnDir(){ return FN_DIR[fnState.direction]||FN_DIR.any; }
+    // Воронка: где человек сейчас, системная кнопка «Назад» Телеграма, вопрос при закрытии, возврат на тот же экран.
+    var FN_KEEP={result:1,mentor:1,commit:1,match:1,offer:1}, FN_BACK={q2:'q1',mentor:'result',commit:'mentor',match:'commit'};
+    var fnCur='', fnExitFrom='';
+    function fnIsOpen(){ var f=document.getElementById('funnel'); return !!f && /(^|\s)on(\s|$)/.test(f.className); }
+    function fnSync(){
+      try{ updateBackBtn(); }catch(e){}
+      try{
+        if(!tg) return;
+        if(fnIsOpen()){ if(tg.enableClosingConfirmation) tg.enableClosingConfirmation(); }
+        else { var m=document.getElementById('modal'); if((!m||/hidden/.test(m.className)) && tg.disableClosingConfirmation) tg.disableClosingConfirmation(); }
+      }catch(e){}
+    }
+    try{ new MutationObserver(fnSync).observe(document.getElementById('funnel'),{attributes:true,attributeFilter:['class']}); }catch(e){}
+    window.fnBackBtn=function(){
+      var ov=document.querySelector('.fn-vov'); if(ov){ ov.click(); return; }
+      var iv=document.getElementById('imgview'); if(iv && /(^|\s)on(\s|$)/.test(iv.className)){ iv.className='imgview'; return; }
+      var md=document.getElementById('modal'); if(md && !/hidden/.test(md.className)){ closeModal(); return; }
+      var f=document.getElementById('funnel'); if(f && f.querySelector('.fn-paid')){ payDoneClose(); return; }
+      if(fnCur==='analyze') return;
+      if(fnCur==='exit'){ fnExitBack(); return; }
+      if(fnCur==='offer'){ fnOfferBack(); return; }
+      if(fnCur==='q2'){ var bk=document.querySelector('#fn-q2 .fn-back'); if(bk && bk.style.display==='none'){ fnSkip(); return; } }
+      if(FN_BACK[fnCur]){ fnGo(FN_BACK[fnCur]); return; }
+      fnSkip();
+    };
+    // Открыли снова — продолжаем с того экрана, где человек остановился. События шагов повторно не считаем.
+    function fnResume(step){
+      if(!step || step==='result' || !FN_KEEP[step]) return;
+      var _t=track; track=function(){};
+      try{ fnMentor(); if(step==='commit') fnGo('commit'); else if(step==='match') fnMatch(); else if(step==='offer') fnOffer(); }
+      catch(e){} finally{ track=_t; }
+      track('fn_resume',{s:step});
+    }
+    function fnExitRender(){
+      var has=!!(fnState.direction&&fnState.citizenship), box=document.getElementById('fn-exitBox');
+      document.getElementById('fn-exitH').textContent=has?'Твой план сохранён':'Осталось два вопроса';
+      document.getElementById('fn-exitD').textContent=has?'Он никуда не денется. Можно начать бесплатно и вернуться к нему в любой момент.':'Ответь, и соберу план под тебя: что делать и кто поведёт.';
+      document.getElementById('fn-exitBtn').innerHTML=has?'Вернуться к плану →':'Ответить на вопросы →';
+      if(!has){ box.innerHTML=''; return; }
+      var d=fnDir(), m=fnMentorObj(), when=fnDateTxt(), rows=[];
+      rows.push([d.i, fnState.direction==='any'?'Направление подберём вместе':('Направление: '+d.n)]);
+      if(when) rows.push(['🗓️','На судне '+when]);
+      if(fnState.total) rows.push(['⚓', fnNum(fnState.total)+(fnState.direction==='any'?' компаний в базе':' компаний под твоё направление')]);
+      if(m&&m.name) rows.push(['🤝','Ментор: '+m.name]);
+      rows.push(['👉','Первый шаг: '+(fnState.documents==='yes'?'отклики работодателям':'документы. Скажем, какие нужны')]);
+      box.innerHTML='<div class="fn-plan" style="padding:8px 18px;margin:0">'+rows.map(function(r){ return '<div class="fn-feat"><span class="fn-fi">'+r[0]+'</span> <span>'+esc(r[1])+'</span></div>'; }).join('')+'</div>';
+    }
+    window.fnExitBack=function(){ track('fn_exit_back',{to:fnExitFrom||''}); hap('select'); fnGo(fnExitFrom||(fnState.direction&&fnState.citizenship?'result':'q1')); };
+    // Карточка плана на главной для гостя: результат воронки остаётся с человеком.
+    function fnPlanCardHTML(){
+      if(isMember || !guestConfirmed) return '';
+      var st=fnLoadState(); if(!st.direction || !st.citizenship) return '';
+      var d=FN_DIR[st.direction]||FN_DIR.any, parts=[st.direction==='any'?'направление подберём вместе':d.n];
+      if(st.total) parts.push(fnNum(st.total)+' компаний');
+      return '<div class="prow" style="border:1.5px solid var(--fg);margin-bottom:12px" onclick="fnOpenPlan()"><div class="prow-ico" style="font-size:20px">'+d.i+'</div><div style="flex:1;min-width:0"><div class="prow-t">Твой план</div><div class="prow-s">'+esc(parts.join(' · '))+'</div></div><div style="font-size:12.5px;font-weight:800;white-space:nowrap">Продолжить →</div></div>';
+    }
+    window.fnOpenPlan=function(){ track('fn_card'); hap('select'); showFunnel(); };
     function fnMentorObj(){ var tgn=fnDir().tg; return MENTORS.filter(function(m){return m.tg===tgn;})[0]||MENTORS[0]; }
     function showFunnel(){
       if(!fnAllowed()) return;   // участнику и «неизвестно кому» воронку не показываем никогда
@@ -2004,7 +2071,7 @@ var TRIBUTE_MASS_URL = "https://t.me/tribute/app?startapp=s113I";
       ['fn-g1','fn-g2'].forEach(function(id){var e=document.getElementById(id);if(e)e.style.width='0';});
       document.getElementById('funnel').className='fn-overlay on';
       // уже отвечал, но закрыл на полпути — не мучаем вопросами заново, сразу план
-      if(fnState.direction&&fnState.citizenship){ fnPlan(); } else { fnState={}; fnGo('q1'); }
+      if(fnState.direction&&fnState.citizenship){ var st=fnState.step; fnPlan(); fnResume(st); } else { fnState={}; fnGo('q1'); }
     }
     function maybeStartFunnel(){ if(guestConfirmed && !isMember && fnShouldRun()){ setTimeout(showFunnel, 650); } }
     function fnAllowed(){ return (guestConfirmed && !isMember) || (!!window.__fnPreview && isAdmin); }   // второе — только предпросмотр для админа по кнопке из /funnel_preview
@@ -2035,12 +2102,17 @@ var TRIBUTE_MASS_URL = "https://t.me/tribute/app?startapp=s113I";
       ['fn-g1','fn-g2'].forEach(function(id){var e=document.getElementById(id);if(e)e.style.width='0';});
       document.getElementById('funnel').className='fn-overlay on';
       if(old.documents && old.direction===dir) fnState.documents=old.documents;
-      fnSaveState(); fnPlan();
+      var keep=(old.direction===dir && old.citizenship===cit)?old.step:''; if(keep && old.total) fnState.total=old.total;
+      fnSaveState(); fnPlan(); fnResume(keep);
     }
     window.fnGo=function(id){
       document.querySelectorAll('#funnel .fn-screen').forEach(function(s){s.className='fn-screen';});
       var el=document.getElementById('fn-'+id); if(el)el.className='fn-screen fn-on';
       var b=el&&el.querySelector('.fn-body'); if(b)b.scrollTop=0;
+      fnCur=id;
+      if(FN_KEEP[id] && fnState.direction && fnState.citizenship){ fnState.step=id; fnSaveState(); }
+      var x=document.querySelector('#funnel .fn-x'); if(x) x.style.display=(id==='exit'||id==='analyze')?'none':'';
+      fnSync();
       if(id==='q1')setTimeout(function(){fnFill('fn-g1',50);},80);
       if(id==='q2')setTimeout(function(){fnFill('fn-g2',100);},80);
     };
@@ -2161,7 +2233,7 @@ var TRIBUTE_MASS_URL = "https://t.me/tribute/app?startapp=s113I";
       h+='<div class="fn-revs'+(list.length===1?' one':'')+'">';
       list.forEach(function(r,i){
         h+='<div class="fn-rev">';
-        if(r.type==='tgvideo'&&r.video) h+='<video class="rv-tgv'+(r.round?' round':'')+'" src="'+esc(r.video)+'" controls playsinline webkit-playsinline preload="metadata" onerror="rvVidFail(this)"></video>';
+        if(r.type==='tgvideo'&&r.video) h+='<video class="rv-tgv'+(r.round?' round':'')+'" src="'+esc(r.video)+'#t=0.1" controls playsinline webkit-playsinline preload="metadata" onerror="rvVidFail(this)"></video>';
         else if(r.type==='video'&&r.videoId) h+='<div class="rv-thumb" style="background-image:url(https://img.youtube.com/vi/'+esc(r.videoId)+'/hqdefault.jpg)" onclick="fnPlayRev('+i+')"><div class="play">▶</div></div>';
         else { var src=r.photo?r.photo:(isImgFile(r.link)?r.link:''); var im=src.split(/[,\n;]+/).map(function(x){return x.trim();}).filter(function(x){return x;})[0];
           if(im) h+='<div class="rv-shot" onclick="openImg(\''+esc(im)+'\')"><img src="'+esc(im)+'" loading="lazy"></div>'; }
@@ -2301,6 +2373,7 @@ var TRIBUTE_MASS_URL = "https://t.me/tribute/app?startapp=s113I";
           box.innerHTML=h; box.scrollTop=0;
           btn.innerHTML='Открыть все '+fnNum(m.total)+' →'; btn.style.visibility='visible';
           var ob=document.getElementById('fn-offerBase'); if(ob&&d!=='any') ob.textContent=fnNum(m.total)+' компаний под твоё направление, контакты напрямую';
+          fnState.total=m.total; fnSaveState();
           track('fn_step',{s:'match',dir:d,n:m.total});
         }).catch(function(){ clearTimeout(timer); bail(); });
     }
@@ -2323,7 +2396,7 @@ var TRIBUTE_MASS_URL = "https://t.me/tribute/app?startapp=s113I";
       track('fn_step',{s:'offer'}); track('lock_show',{kind:'funnel_offer'});
       fnGo('offer');
     }
-    window.fnPay=function(){ _lastLock='funnel_offer'; fnMarkDone(); payNow(); };
+    window.fnPay=function(){ _lastLock='funnel_offer'; payNow(); };   // пройденной воронку считаем после оплаты, а не после нажатия: вернулся из Tribute без оплаты — снова экран цены
     // Человек ушёл в Tribute платить. Когда вернётся в апку — перепроверяем подписку (Tribute сообщает о платеже не мгновенно, поэтому несколько попыток).
     var payWatch={until:0, busy:false, timer:null};
     function payWatchStart(){ payWatch.until=Date.now()+15*60000; }
@@ -2338,7 +2411,7 @@ var TRIBUTE_MASS_URL = "https://t.me/tribute/app?startapp=s113I";
         }).catch(function(){ payWatch.busy=false; });
     }
     function payDone(){
-      isMember=true; memberKnown=true; guestConfirmed=false; track('pay_seen_in_app');
+      isMember=true; memberKnown=true; guestConfirmed=false; track('pay_seen_in_app'); fnMarkDone();
       try{ localStorage.setItem('amore_last_member','1'); localStorage.removeItem('amore_guest_remaining'); }catch(e){}
       try{ setStatus('member','✅ Ты участник'); }catch(e){}
       try{ closeModal(); }catch(e){}
@@ -2353,14 +2426,11 @@ var TRIBUTE_MASS_URL = "https://t.me/tribute/app?startapp=s113I";
     document.addEventListener('visibilitychange', function(){ if(!document.hidden) payWatchCheck(8); });
     window.addEventListener('focus', function(){ payWatchCheck(8); });
     window.fnSkip=function(){
-      // Пройденной считаем воронку, только если человек дошёл до цены. Закрыл раньше — в следующий раз продолжит с плана.
-      // Но не навязываемся: после 3 закрытий больше не показываем.
-      var n=0; try{ n=(parseInt(localStorage.getItem('amore_fn_skips')||'0',10)||0)+1; localStorage.setItem('amore_fn_skips',String(n)); }catch(e){ n=99; }
-      var cur=document.querySelector('#funnel .fn-on'); track('fn_skip',{at:cur?cur.id.replace('fn-',''):'',n:n});
-      if(fnOfferSeen()||n>=3) fnMarkDone();
-      document.getElementById('funnel').className='fn-overlay';
+      // Крестик не закрывает воронку молча: показываем человеку его план и два выхода — вернуться или начать бесплатно.
+      var from=fnCur||'q1'; if(from==='exit'||from==='analyze') return;
+      track('fn_skip',{at:from}); fnExitFrom=from; fnExitRender(); fnGo('exit');
     };
-    window.fnStartFree=function(from){ track('fn_free',{from:from||''}); fnMarkDone(); fnTrialStart(); document.getElementById('funnel').className='fn-overlay'; setTimeout(function(){ switchView('path'); }, 200); };
+    window.fnStartFree=function(from){ track('fn_free',{from:from||''}); fnMarkDone(); fnTrialStart(); document.getElementById('funnel').className='fn-overlay'; try{ renderHome(); }catch(e){} setTimeout(function(){ switchView('path'); }, 200); };
     function fnTrialStart(){
       if(!tg||!tg.initData)return;
       try{ fetch(BACKEND_URL+'/trialStart',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({initData:tg.initData})}).catch(function(){}); }catch(e){}
@@ -3217,7 +3287,7 @@ var TRIBUTE_MASS_URL = "https://t.me/tribute/app?startapp=s113I";
     });
 
     /* ---------- ОБЩЕЕ ---------- */
-    window.closeModal=function(){document.getElementById('modal').className='overlay hidden';document.getElementById('sheet').innerHTML='';try{ if(tg&&tg.disableClosingConfirmation) tg.disableClosingConfirmation(); }catch(e){}};
+    window.closeModal=function(){document.getElementById('modal').className='overlay hidden';document.getElementById('sheet').innerHTML='';try{ if(tg&&tg.disableClosingConfirmation) tg.disableClosingConfirmation(); }catch(e){} try{ fnSync(); }catch(e){}};
     document.getElementById('modal').addEventListener('click',function(e){if(e.target.id==='modal')closeModal();});
     // лёгкий виброотклик на тап по кнопкам (ощущение нативной апки)
     document.addEventListener('click',function(e){
@@ -3249,7 +3319,7 @@ var TRIBUTE_MASS_URL = "https://t.me/tribute/app?startapp=s113I";
         // из бота: кнопка «Шаг n» → ?go=stepN
         try{ var go=new URLSearchParams(location.search).get('go')||''; var gm=go.match(/^step([1-5])$/); if(gm){ window.__goStep=parseInt(gm[1],10); window.__deepLink=true; } if(go==='pay'){ window.__goPay=true; window.__deepLink=true; } if(go==='plan'){ var _qs=new URLSearchParams(location.search); window.__goPlan={dir:_qs.get('dir')||'',cit:_qs.get('cit')||''}; window.__deepLink=true; if(_qs.get('preview')==='1') window.__fnPreview=true; } }catch(e){}
       }catch(e){}
-      if(tg.BackButton){ try{ tg.BackButton.onClick(function(){ goBack(); }); }catch(e){} }
+      if(tg.BackButton){ try{ tg.BackButton.onClick(function(){ if(fnIsOpen()) fnBackBtn(); else goBack(); }); }catch(e){} }
       try{ if(tg.requestFullscreen) tg.requestFullscreen(); }catch(e){}
       try{
         var _st=(tg.contentSafeAreaInset&&tg.contentSafeAreaInset.top)||(tg.safeAreaInset&&tg.safeAreaInset.top)||0;
