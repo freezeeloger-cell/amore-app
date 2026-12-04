@@ -1337,9 +1337,9 @@ var TRIBUTE_MASS_URL = "https://t.me/tribute/app?startapp=s113I";
     var SELECTED_PLAN='1m';
     var GUARANTEE_TXT='Не нашёл работу за 3 месяца — 4-й месяц бесплатно';
     // Два тарифа, в каждой карточке видно, за что человек платит. Тарифа «3 месяца за 120» больше нет.
-    var PLAN_ONE={'1m':'база, авторассылка, ответы с переводом, ментор в чате, эфир по воскресеньям','3m':'всё из подписки + ментор в личке, разбор резюме, подготовка к звонку, гарантия'};
+    var PLAN_ONE={'1m':'база, отклики из приложения, ответы с переводом, ментор в чате, эфир по воскресеньям','3m':'всё из подписки + ментор в личке, разбор резюме, подготовка к звонку, гарантия'};
     var PLAN_FEATS={
-      '1m':['База работодателей и вакансии','Авторассылка и ответы с переводом','Ментор в общем чате','Прямой эфир каждое воскресенье'],
+      '1m':['База работодателей и вакансии','Отклики из приложения, ответы с переводом','Ментор в общем чате','Прямой эфир каждое воскресенье'],
       '3m':['Всё, что есть в подписке','Ментор в личке все 3 месяца','Личный разбор резюме','Подготовка к звонку с работодателем']
     };
     function planCardHTML(pl, title, price, per, extra){
@@ -1940,7 +1940,31 @@ var TRIBUTE_MASS_URL = "https://t.me/tribute/app?startapp=s113I";
     /* ---------- ПРОФИЛЬ ---------- */
     function updateSplashBtn(){ try{ var b=document.getElementById('sp-btn'); if(!b)return; var passed = (localStorage.getItem('amore_funnel_v')==='1'); b.textContent = (passed||isMember) ? 'Войти →' : 'Продолжить →'; }catch(e){} }
     window.closeSplash=function(){ var s=document.getElementById('splash'); if(s && s.className.indexOf('hide')>=0) return; if(s) s.className='splash hide'; try{ localStorage.setItem('amore_seen','1'); }catch(e){} track('splash_close'); if(!window.__deepLink){ if(memberKnown){ if(guestConfirmed && fnShouldRun()) setTimeout(showFunnel, 300); } else { window.__fnPending=true; } } };
-    window.subscribe=function(){ if(isMember){ track('manage_sub',{}); openTribute(TRIBUTE_URL); return; } paySheet(); };
+    window.subscribe=function(){ if(isMember){ manageSub(); return; } paySheet(); };
+    // «Моя подписка»: прежде чем уйти в Tribute, человек видит, что у него сейчас в работе и что закроется при отмене.
+    var SUB_ENDS=null;
+    window.manageSub=function(){
+      track('manage_sub',{});
+      var apps=(PATH&&PATH.apps)||0, live=(INBOX&&INBOX.live)||0, auto=(INBOX&&INBOX.auto)||0;
+      var h='<div class="grip"></div><div class="det-title">Твоя подписка</div>';
+      var ends=''; try{ if(SUB_ENDS && !isNaN(SUB_ENDS)){ var p2=function(n){return (n<10?'0':'')+n;}; ends=p2(SUB_ENDS.getDate())+'.'+p2(SUB_ENDS.getMonth()+1)+'.'+SUB_ENDS.getFullYear(); } }catch(e){}
+      h+='<div class="det-sub" style="margin-bottom:6px">Активна'+(ends?' до '+ends:'')+'.</div>';
+      h+='<div class="feat-list">';
+      h+='<div class="feat"><span class="fi">'+ico('send')+'</span>Откликов отправлено: '+apps+'</div>';
+      h+='<div class="feat"><span class="fi">'+ico('mail')+'</span>'+(live||auto?('Ответов от работодателей: '+(live+auto)):'Ответов пока нет, они приходят не сразу')+'</div>';
+      if(PATH&&PATH.autopilot) h+='<div class="feat"><span class="fi">'+ico('send')+'</span>Авторассылка идёт каждое утро</div>';
+      h+='<div class="feat"><span class="fi">'+ico('chat')+'</span>Ментор и ветка твоего направления</div>';
+      h+='<div class="feat"><span class="fi">'+ico('users')+'</span>Прямой эфир каждое воскресенье</div>';
+      h+='</div>';
+      if(!apps) h+='<div class="ml-note">Ты ещё не отправил ни одного отклика, так что подписка пока не успела поработать на тебя. Отправь первые сегодня.</div>';
+      else h+='<div class="ml-note">Если отменишь, после окончания оплаченного срока закроются база, перевод ответов и ветка ментора. Работодатели, которым ты уже написал, могут ответить позже, а прочитать письмо целиком без подписки не получится.</div>';
+      h+='<button class="btn btn-gold" onclick="closeModal();'+(apps?'':'switchView(\'contacts\');')+'">'+(apps?'Остаюсь':'Отправить отклики →')+'</button>';
+      h+='<div class="price-later" onclick="cancelGo()">Управлять или отменить в Tribute</div>';
+      document.getElementById('sheet').innerHTML=h;
+      document.getElementById('modal').className='overlay';
+      try{ if(!INBOX.loaded) inboxLoad(function(){}); }catch(e){}
+    };
+    window.cancelGo=function(){ track('cancel_go',{apps:(PATH&&PATH.apps)||0}); closeModal(); openTribute(TRIBUTE_URL); };
 
     /* ---------- ПОДСКАЗКИ «?» ---------- */
     var HINTS = {
@@ -2744,10 +2768,41 @@ var TRIBUTE_MASS_URL = "https://t.me/tribute/app?startapp=s113I";
       if(list.length>cVisible)box.innerHTML+='<button class="more" onclick="showMore()">Показать ещё '+Math.min(PAGE,list.length-cVisible)+' (из '+list.length+')</button>';
     }
     window.showMore=function(){cVisible+=PAGE;renderContacts();};
+    // Контакты порциями (только у новых участников): компанию видно сразу, телефон и почту открываешь сам, до DRIP.max в день.
+    var DRIP=null;
+    function dripLabel(){ return DRIP?(' · сегодня открыто '+DRIP.used+' из '+DRIP.max):''; }
+    function dripSync(){ var el=document.getElementById('ccount'); if(el&&DRIP) el.textContent=CONTACTS.length+' контактов'+dripLabel(); }
+    window.dripOpen=function(){
+      var c=window.__curContact, btn=document.getElementById('drip-btn'); if(!c||!c.key) return;
+      if(btn){ btn.disabled=true; btn.textContent='Открываю…'; }
+      fetch(BACKEND_URL+'/contactOpen',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({initData:tg?tg.initData:'',key:c.key})})
+        .then(function(r){return r.json();}).then(function(d){
+          if(d&&d.ok){
+            c.phone=d.phone; c.email=d.email; c.drip=false; if(DRIP){ DRIP.used=d.used; dripSync(); }
+            track('drip_open',{used:d.used}); openContact(window.__curIdx);
+          } else if(d&&d.dripLimit){
+            if(DRIP){ DRIP.used=d.used; dripSync(); } track('drip_limit');
+            var n=document.getElementById('drip-note'); if(n) n.innerHTML='На сегодня ты открыл все '+d.max+' контактов. Завтра откроются ещё '+d.max+'. А по уже открытым можно слать отклики и сегодня.';
+            if(btn) btn.style.display='none';
+          } else { if(btn){ btn.disabled=false; btn.textContent='Открыть контакт'; } alert((d&&d.error)||'Не получилось. Попробуй ещё раз.'); }
+        }).catch(function(){ if(btn){ btn.disabled=false; btn.textContent='Открыть контакт'; } });
+    };
     window.openContact=function(idx){
       var c=window.__shown[idx];
-      window.__curContact=c;
+      window.__curContact=c; window.__curIdx=idx;
       var fl=c.country?FLAG[c.country]||'':'';
+      if(c.drip){
+        var left=DRIP?Math.max(0,DRIP.max-DRIP.used):0;
+        var hd='<div class="grip"></div><div class="det-title">'+esc(c.company||c.vessel||'—')+'</div>';
+        hd+='<div class="det-sub">'+fl+' '+esc(c.country||'')+(c.type?' · '+esc(c.type):'')+' · '+esc(c.direction||'')+'</div>';
+        if(c.vessel&&c.company)hd+='<div class="det-row"><span class="det-ico">🚢</span><div><div class="det-k">Судно</div><div class="det-v">'+esc(c.vessel)+'</div></div></div>';
+        hd+='<div class="ml-note" id="drip-note">'+(c.hasPhone?'📞 телефон ':'')+(c.hasEmail?'✉️ почта ':'')+'— откроются по кнопке. Сегодня осталось '+left+' из '+(DRIP?DRIP.max:30)+', завтра откроются ещё '+(DRIP?DRIP.max:30)+'. Открытые остаются у тебя.</div>';
+        hd+='<button class="btn btn-gold" id="drip-btn" style="margin-top:8px" onclick="dripOpen()">Открыть контакт</button>';
+        hd+='<div class="close" onclick="closeModal()">Закрыть</div>';
+        document.getElementById('sheet').innerHTML=hd;
+        document.getElementById('modal').className='overlay';
+        return;
+      }
       if(!isMember && c.locked){
         // гость, закрытый контакт (6-й+): только подписка
         var h='<div class="grip"></div><div class="det-title">🔒 '+esc(c.country||'Работодатель')+'</div>';
@@ -3305,7 +3360,7 @@ var TRIBUTE_MASS_URL = "https://t.me/tribute/app?startapp=s113I";
       fetch(BACKEND_URL+'/contacts',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({initData:tg?tg.initData:''})})
         .then(function(r){return r.json();})
         .then(function(d){ if(!d.ok){ if(CONTACTS.length===0){var cl=document.getElementById('clist'); if(cl)cl.innerHTML='<div class="info">Не удалось загрузить базу.</div>';} return;}
-          CONTACTS=d.contacts||[]; var el=document.getElementById('ccount'); if(el)el.textContent=d.count+' контактов';
+          CONTACTS=d.contacts||[]; DRIP=d.drip||null; var el=document.getElementById('ccount'); if(el)el.textContent=d.count+' контактов'+dripLabel();
           try{ localStorage.setItem('amore_contacts_cache', JSON.stringify({list:CONTACTS,count:d.count,ts:Date.now()})); }catch(e){}
           var vis=document.getElementById('view-contacts'); if(vis && vis.className.indexOf('hidden')<0){ renderChips(); renderContacts(); } })
         .catch(function(){ if(CONTACTS.length===0){var cl=document.getElementById('clist'); if(cl)cl.innerHTML='<div class="info">Сервер недоступен.</div>';} });
@@ -3371,7 +3426,7 @@ var TRIBUTE_MASS_URL = "https://t.me/tribute/app?startapp=s113I";
             setTimeout(function(){ fetch(BACKEND_URL+'/check',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({initData:tg.initData})}).then(function(r){return r.json();}).then(function(d2){ if(d2&&d2.ok){ isAdmin=!!d2.admin; hasMass=!!d2.mass; isMember=!!d2.member; guestConfirmed=!d2.member; if(isMember) fnForceClose(); setStatus(isMember?'member':'guest', isMember?'✅ Ты участник':'🔒 Гостевой доступ'); try{ localStorage.setItem('amore_last_member', isMember?'1':'0'); }catch(e){} renderHome(); } }).catch(function(){}); }, 20000);
             return;
           }
-          if(d.ok){isAdmin=!!d.admin;hasMass=!!d.mass; trialExpired=!!d.trialExpired; isTrial=!!d.trial; if(typeof d.ai==='boolean') AI_OK=d.ai; trialEnds=d.trialEnds?new Date(d.trialEnds):null; trialUsed=!!d.trialUsed; if(isTrial&&(!trialEnds||isNaN(trialEnds.getTime()))) trialEnds=new Date(Date.now()+TRIAL_HOURS*3600000);}
+          if(d.ok){isAdmin=!!d.admin;hasMass=!!d.mass; SUB_ENDS=d.subEnds?new Date(d.subEnds):null; trialExpired=!!d.trialExpired; isTrial=!!d.trial; if(typeof d.ai==='boolean') AI_OK=d.ai; trialEnds=d.trialEnds?new Date(d.trialEnds):null; trialUsed=!!d.trialUsed; if(isTrial&&(!trialEnds||isNaN(trialEnds.getTime()))) trialEnds=new Date(Date.now()+TRIAL_HOURS*3600000);}
           if(d.ok&&d.member){isMember=true;setStatus('member',isTrial?'⏳ Пробный доступ':'✅ Ты участник');try{localStorage.removeItem('amore_guest_remaining');}catch(e){}} else {isMember=false;setStatus('guest','🔒 Гостевой доступ');}
           guestConfirmed = !!(d.ok && d.member===false && !d.admin);   // только чёткий ответ «не участник»; админам и при ошибке сервера — нет
           if(isMember && !(window.__fnPreview && isAdmin)) fnForceClose();
