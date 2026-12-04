@@ -248,6 +248,18 @@
     .feat { display: flex; gap: 12px; align-items: center; font-size: 14px; font-weight: 600; color: var(--fg); }
     .feat .fi { width: 32px; height: 32px; border-radius: 10px; background: var(--soft); display: grid; place-items: center; flex: 0 0 auto; }
     .feat .fi svg.i { width: 17px; height: 17px; }
+    .price-row.rich { grid-template-columns: 1fr; gap: 8px; }
+    .plan-card.rich { min-height: 0; padding: 14px 16px; }
+    .plan-card.rich .pc-t { font-size: 13px; }
+    .plan-card.rich .pc-p { font-size: 26px; margin-top: 2px; }
+    .plan-card.rich .pc-p small { font-size: 12px; font-weight: 600; letter-spacing: 0; color: var(--fg2); }
+    .plan-card.rich .pc-f { display: grid; grid-template-columns: 1fr 1fr; gap: 5px 12px; margin-top: 10px; }
+    .plan-card.rich .pc-f div { font-size: 12px; line-height: 1.3; font-weight: 600; color: var(--fg); display: flex; gap: 6px; }
+    .plan-card.rich .pc-f i { font-style: normal; color: var(--ok); font-weight: 800; flex: 0 0 auto; }
+    .plan-card.rich .pc-one { display: none; font-size: 12px; line-height: 1.35; font-weight: 600; color: var(--fg2); margin-top: 4px; }
+    .plan-card.rich:not(.on) .pc-one { display: block; }
+    .plan-card.rich:not(.on) .pc-f, .plan-card.rich:not(.on) .pc-g { display: none; }
+    .plan-card.rich:not(.on) .pc-p { font-size: 22px; }
     .price-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 14px; align-items: stretch; }
     .plan-card { position: relative; display: flex; flex-direction: column; padding: 14px; border-radius: 18px; background: var(--soft); cursor: pointer; transition: transform .12s var(--ease), background .2s ease, box-shadow .2s ease; min-height: 150px; touch-action: manipulation; user-select: none; -webkit-user-select: none; }
     .plan-card:active { transform: scale(.98); }
@@ -460,6 +472,9 @@
     .fn-freebar-s{font-size:12px;color:var(--fg2);line-height:1.4;margin-top:2px}
     .fn-primary-glow{position:relative}
     .fn-skip{text-align:center;font-size:13px;color:var(--fg3);font-weight:700;margin-top:12px;cursor:pointer;padding:6px}
+    .fn-free{display:flex;align-items:center;justify-content:center;text-align:center;width:100%;min-height:50px;margin-top:10px;padding:8px 18px;border-radius:999px;background:var(--card);box-shadow:0 0 0 1.5px var(--fg) inset;color:var(--fg);font-size:14px;font-weight:800;line-height:1.25;cursor:pointer}
+    .fn-free small{display:block;font-size:11.5px;font-weight:600;color:var(--fg2);margin-top:1px}
+    #fn-offer .fn-vt{height:112px;flex-basis:92px} #fn-offer .fn-osub{display:none} #fn-offer .fn-foot{padding-top:10px}
     .fn-hero{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:30px 26px}
     .fn-badge{width:84px;height:84px;border-radius:28px;display:grid;place-items:center;font-size:38px;background:var(--card);box-shadow:var(--sh-lg);margin-bottom:22px;animation:fnfloat 3.5s ease-in-out infinite}
     @keyframes fnfloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
@@ -804,7 +819,7 @@
         <div class="fn-h">Готов заниматься этим ближайшие 2–3 месяца?</div>
         <div class="fn-d">Работу в море не находят за неделю. Нужно сделать документы, отправлять отклики и быть на связи с ментором.</div>
       </div>
-      <div class="fn-foot"><button class="fn-btn fn-primary" onclick="fnYes()">Да, я готов 👊</button><div class="fn-skip" onclick="fnStartFree('commit')">Пока не готов. Начну с бесплатного: резюме и 5 откликов</div></div>
+      <div class="fn-foot"><button class="fn-btn fn-primary" onclick="fnYes()">Да, я готов 👊</button><div class="fn-free" onclick="fnStartFree('commit')"><span>Пока не готов, начну бесплатно<small>соберу резюме, 5 откликов уйдут сами</small></span></div></div>
     </div>
     <!-- 6б. подборка компаний под человека: цифры с сервера из живой базы, контакты скрыты -->
     <div class="fn-screen" id="fn-match">
@@ -820,8 +835,8 @@
         <div class="fn-osub" id="fn-offerSub">Всё, что нужно для первого контракта, в одном месте.</div>
         <div id="fn-offerStories"></div>
         <div style="margin-top:16px" id="fn-offerPay"></div>
-        <div class="fn-season" id="fn-offerGuar" style="margin-top:10px">🛡️ <div><b>Гарантия.</b> <span id="fn-offerGuarTxt"></span></div></div>
-        <div class="fn-plan" style="padding:8px 18px">
+        <div class="fn-season" id="fn-offerGuar" style="margin-top:10px;display:none">🛡️ <div><b>Гарантия.</b> <span id="fn-offerGuarTxt"></span></div></div>
+        <div class="fn-plan" style="padding:8px 18px;display:none">
           <div class="fn-feat"><span class="fn-fi">✓</span> <span id="fn-offerMentor">Ментор-практик по твоему направлению</span></div>
           <div class="fn-feat"><span class="fn-fi">✓</span> <span id="fn-offerBase">База 5 700 контактов работодателей: Норвегия, Дания, Британия, Исландия</span></div>
           <div class="fn-feat"><span class="fn-fi">✓</span> Отклики работодателям прямо из приложения</div>
@@ -831,7 +846,7 @@
       </div>
       <div class="fn-foot">
         <button class="fn-btn fn-primary fn-primary-glow" onclick="fnPay()"><span class="pay-btn-l"></span>&nbsp;→</button>
-        <div class="fn-skip" onclick="fnStartFree('offer')">Сначала попробую бесплатно: соберу резюме и отправлю 5 откликов</div>
+        <div class="fn-free" onclick="fnStartFree('offer')"><span>Попробовать бесплатно<small>соберу резюме, 5 откликов уйдут сами</small></span></div>
       </div>
     </div>
     <!-- 8. выход: крестик не закрывает молча, а показывает человеку его результат -->
@@ -842,7 +857,7 @@
         <div class="fn-d" id="fn-exitD"></div>
         <div id="fn-exitBox" style="width:100%;max-width:420px;margin-top:20px;text-align:left"></div>
       </div>
-      <div class="fn-foot"><button class="fn-btn fn-primary" id="fn-exitBtn" onclick="fnExitBack()">Вернуться к плану →</button><div class="fn-skip" onclick="fnStartFree('exit')">Начать бесплатно: резюме и 5 откликов</div></div>
+      <div class="fn-foot"><button class="fn-btn fn-primary" id="fn-exitBtn" onclick="fnExitBack()">Вернуться к плану →</button><div class="fn-free" onclick="fnStartFree('exit')"><span>Начать бесплатно<small>соберу резюме, 5 откликов уйдут сами</small></span></div></div>
     </div>
   </div>
 
@@ -866,7 +881,7 @@
       try{ var T=Telegram.WebApp; var c=dark?'#0A0B0E':'#F3F4F6'; if(T.setHeaderColor) T.setHeaderColor(c); if(T.setBackgroundColor) T.setBackgroundColor(c); if(T.setBottomBarColor) T.setBottomBarColor(c); }catch(e){}
     }
     var TRIBUTE_URL = "https://t.me/tribute/app?startapp=sUKo";
-    var PRICE_3M = "120€", PRICE_1M = "50€"; // 3 месяца — дефолт, месяц — второй вариант
+    var PRICE_3M = "200€", PRICE_1M = "50€"; // 1m — подписка 50€ в месяц; 3m — личное ведение, 200€ на 3 месяца
     var TRIBUTE_DISCOUNT_URL = "https://t.me/tribute/app?startapp=sUKo_pc_CRABINTOP"; // -10% промокод CRABINTOP
     // Пробный доступ: отдельная подписка Tribute с триалом 24 ч → потом 50€/мес. Одна на всех источников (ментор считается по src в базе).
     var TRIAL_URL = "https://t.me/tribute/app?startapp=s1az4";
@@ -1312,28 +1327,37 @@ var TRIBUTE_MASS_URL = "https://t.me/tribute/app?startapp=s113I";
       video:   { t:'Полное видео: документы, деньги, как искать', d:'15 минут по твоему направлению: какие документы реально нужны, сколько платят новичку, где брать контакты и как писать работодателю.' },
       docs:    { t:'Помощь с документами', d:'Ментор по документам ведёт участников: что оформлять, где, в какой очерёдности и без переплат. Оставляешь заявку — он пишет тебе сам.' },
       applies: { t:'Три отклика ушли. Дальше — 5 600 работодателей', d:'У участников: 15 откликов в день, авторассылка сама пишет работодателям каждое утро, ответы приходят прямо в бота с переводом.' },
-      mentor:  { t:'Личный чат с ментором и ветка направления', d:'Ментор твоего направления отвечает лично. В ветке — свежие вакансии, ответы и живые созвоны раз в неделю.' },
+      mentor:  { t:'Ментор и ветка направления', d:'Ментор твоего направления отвечает в ветке. На личном ведении — в личных сообщениях. В ветке — свежие вакансии, ответы и живые созвоны раз в неделю.' },
       lessons: { t:'Полный курс по твоему направлению', d:'Уроки от людей, которые прошли этот путь: документы, контакты, как писать, что брать с собой.' },
       reply:   { t:'Тебе ответил работодатель', d:'Письмо уже ждёт тебя. Участники читают ответы с переводом на русский и отвечают работодателю прямо из приложения — помощник составит письмо на английском или норвежском.' },
       generic: { t:'Доступно участникам AMORE', d:'' }
     };
     // ===== ОПЛАТА =====
     // Тариф по умолчанию — 3 месяца. Ссылка Tribute одна на источник (TRIBUTE_URL уже выбрана по ?src=), тариф человек подтверждает в Tribute.
-    var SELECTED_PLAN='3m';
+    var SELECTED_PLAN='1m';
     var GUARANTEE_TXT='Не нашёл работу за 3 месяца — 4-й месяц бесплатно';
+    // Два тарифа, в каждой карточке видно, за что человек платит. Тарифа «3 месяца за 120» больше нет.
+    var PLAN_ONE={'1m':'база, авторассылка, ответы с переводом, ментор в чате, эфир по воскресеньям','3m':'всё из подписки + ментор в личке, разбор резюме, подготовка к звонку, гарантия'};
+    var PLAN_FEATS={
+      '1m':['База работодателей и вакансии','Авторассылка и ответы с переводом','Ментор в общем чате','Прямой эфир каждое воскресенье'],
+      '3m':['Всё, что есть в подписке','Ментор в личке все 3 месяца','Личный разбор резюме','Подготовка к звонку с работодателем']
+    };
+    function planCardHTML(pl, title, price, per, extra){
+      var h='<div class="plan-card rich'+(SELECTED_PLAN===pl?' on':'')+'" data-plan="'+pl+'" onclick="selectPlan(\''+pl+'\')"><span class="pc-dot">'+ico('check')+'</span>'
+        +'<div class="pc-t">'+title+'</div><div class="pc-p">'+price+' <small>'+per+'</small></div><div class="pc-one">'+PLAN_ONE[pl]+'</div><div class="pc-f">';
+      PLAN_FEATS[pl].forEach(function(f){ h+='<div><i>✓</i>'+f+'</div>'; });
+      return h+'</div>'+(extra||'')+'</div>';
+    }
     function priceTilesHTML(){
-      return '<div class="price-row" id="price-row">'+
-        '<div class="plan-card'+(SELECTED_PLAN==='3m'?' on':'')+'" data-plan="3m" onclick="selectPlan(\'3m\')"><span class="pc-dot">'+ico('check')+'</span>'+
-          '<div class="pc-t">3 месяца</div><div class="pc-p">'+PRICE_3M+'</div>'+
-          '<div class="pc-g"><span>'+GUARANTEE_TXT+'</span></div></div>'+
-        '<div class="plan-card'+(SELECTED_PLAN==='1m'?' on':'')+'" data-plan="1m" onclick="selectPlan(\'1m\')"><span class="pc-dot">'+ico('check')+'</span>'+
-          '<div class="pc-t">1 месяц</div><div class="pc-p">'+PRICE_1M+'</div><div class="pc-s">отмена в любой момент</div></div>'+
-        '</div>';
+      return '<div class="price-row rich" id="price-row">'
+        +planCardHTML('1m','Подписка',PRICE_1M,'в месяц · отмена в любой момент')
+        +planCardHTML('3m','Личное ведение',PRICE_3M,'на 3 месяца','<div class="pc-g"><span>'+GUARANTEE_TXT+'</span></div>')
+        +'</div>';
     }
     function payBtnLabel(){ return 'Оплатить '+(SELECTED_PLAN==='1m'?PRICE_1M:PRICE_3M); }
     window.selectPlan=function(pl){
       SELECTED_PLAN=pl; hap('select'); track('plan_select',{plan:pl});
-      document.querySelectorAll('.plan-card').forEach(function(c){ c.className='plan-card'+(c.getAttribute('data-plan')===pl?' on':''); });
+      document.querySelectorAll('.plan-card').forEach(function(c){ c.classList.toggle('on', c.getAttribute('data-plan')===pl); });
       document.querySelectorAll('.pay-btn-l').forEach(function(b){ b.textContent=payBtnLabel(); });
     };
     function payBtnHTML(extra){ return '<button class="btn btn-gold" '+(extra||'')+' onclick="payNow()"><span class="pay-btn-l">'+payBtnLabel()+'</span>'+arrBtn()+'</button>'; }
@@ -1366,7 +1390,7 @@ var TRIBUTE_MASS_URL = "https://t.me/tribute/app?startapp=s113I";
       var left=trialEnds?Math.max(0,Math.round((trialEnds.getTime()-Date.now())/3600000)):TRIAL_HOURS;
       var when=trialEnds?(trialEnds.getHours()<10?'0':'')+trialEnds.getHours()+':'+(trialEnds.getMinutes()<10?'0':'')+trialEnds.getMinutes():'';
       return '<div class="trial-bar"><div style="flex:1"><div class="tb-t">Пробный доступ · осталось '+left+' ч</div>'
-        +'<div class="tb-s">'+(when?'В '+when+' у тебя будет уже полная подписка. ':'')+'Выгоднее — 3 месяца за '+PRICE_3M+' с гарантией.</div></div>'
+        +'<div class="tb-s">'+(when?'В '+when+' у тебя будет уже полная подписка. ':'')+'Личное ведение с ментором: 3 месяца за '+PRICE_3M+' с гарантией.</div></div>'
         +'<button class="tb-btn" onclick="trialUpsell(\'bar\')">3 месяца</button></div>';
     }
     // Попап «3 месяца + гарантия»: через 2 минуты после первого входа в триале, один раз
@@ -1380,12 +1404,12 @@ var TRIBUTE_MASS_URL = "https://t.me/tribute/app?startapp=s113I";
     window.trialUpsell=function(from){
       track('trial_upsell',{from:from||''}); SELECTED_PLAN='3m'; _lastLock='trial_'+(from||'');
       var h='<div class="grip"></div>';
-      h+='<div class="det-title">Забрать 3 месяца сейчас</div>';
-      h+='<div class="det-sub" style="margin-bottom:6px">Ты уже внутри. Вместо '+PRICE_1M+' в месяц — '+PRICE_3M+' за три, и гарантия: '+GUARANTEE_TXT.toLowerCase()+'.</div>';
+      h+='<div class="det-title">Личное ведение на 3 месяца</div>';
+      h+='<div class="det-sub" style="margin-bottom:6px">Ты уже внутри. За '+PRICE_3M+' ментор ведёт тебя лично все три месяца, и есть гарантия: '+GUARANTEE_TXT.toLowerCase()+'.</div>';
       h+='<div class="feat-list">'
-        +'<div class="feat"><span class="fi">'+ico('check')+'</span>Экономия 30€ против помесячной оплаты</div>'
+        +'<div class="feat"><span class="fi">'+ico('check')+'</span>Личный разбор резюме и подготовка к звонку</div>'
         +'<div class="feat"><span class="fi">'+ico('check')+'</span>'+GUARANTEE_TXT+'</div>'
-        +'<div class="feat"><span class="fi">'+ico('chat')+'</span>Ментор ведёт все 3 месяца</div>'
+        +'<div class="feat"><span class="fi">'+ico('chat')+'</span>Ментор в личке все 3 месяца</div>'
         +'</div>';
       h+=priceTilesHTML()+payBtnHTML();
       h+='<div class="trial-note">Оформишь 3 месяца — пробную подписку отмени в Tribute, чтобы не списалось дважды.</div>';
@@ -1443,7 +1467,7 @@ var TRIBUTE_MASS_URL = "https://t.me/tribute/app?startapp=s113I";
         // обещанное спецпредложение: гость отправил все бесплатные отклики
         h+='<div class="rw-code" style="margin:10px 0 0">🎁 Твоё спецпредложение: −10% по промокоду <b>'+PROMO_CODE+'</b></div>';
         h+='<button class="btn btn-gold" style="margin-top:10px" onclick="claimDiscount()">Забрать скидку и открыть весь путь'+arrBtn()+'</button>';
-        h+='<div class="price-later" onclick="closeModal()">'+PRICE_1M+'/мес или '+PRICE_3M+' за 3 месяца · Позже</div>';
+        h+='<div class="price-later" onclick="closeModal()">'+PRICE_1M+'/мес или личное ведение '+PRICE_3M+' на 3 месяца · Позже</div>';
       } else {
         h+=trialBlockHTML()+payBlockHTML();
         h+='<div class="price-later" onclick="closeModal()">Позже</div>';
@@ -2184,7 +2208,7 @@ var TRIBUTE_MASS_URL = "https://t.me/tribute/app?startapp=s113I";
       h+='<div class="fn-mname">'+esc(m.name)+' <span style="color:var(--ok)">✓</span></div><div class="fn-mdir">'+esc(m.dir)+'</div><div class="fn-mbio">'+esc(m.bio)+'</div>';
       h+='</div>';
       h+='<div class="fn-mdo">'
-        +'<div class="fn-feat"><span class="fn-fi">✓</span> Отвечает на твои вопросы лично в Telegram</div>'
+        +'<div class="fn-feat"><span class="fn-fi">✓</span> Отвечает на вопросы в чате направления, а на личном ведении — в личке</div>'
         +'<div class="fn-feat"><span class="fn-fi">✓</span> Сам прошёл этот путь и знает, где люди теряют время и деньги</div>'
         +'<div class="fn-feat"><span class="fn-fi">✓</span> Закрытая группа участников по твоему направлению</div></div>';
       h+='<div id="fn-revBox">'+fnReviewsHTML()+'</div>';
@@ -2382,7 +2406,7 @@ var TRIBUTE_MASS_URL = "https://t.me/tribute/app?startapp=s113I";
     function fnOffer(){
       if(!fnAllowed()){ fnForceClose(); return; }
       var dir=fnDir(), m=fnMentorObj(), when=fnDateTxt();
-      SELECTED_PLAN='3m'; _lastLock='funnel_offer';
+      SELECTED_PLAN='1m'; _lastLock='funnel_offer';
       document.getElementById('fn-offerTitle').textContent=when?('На судне '+when+'. Начинаем?'):'Начинаем по твоему плану?';
       document.getElementById('fn-offerSub').textContent=fnState.direction==='any'?'Сначала ментор поможет выбрать направление. Дальше идём по шагам.':('Твоё направление: '+dir.n+'. Всё для первого контракта в одном месте.');
       document.getElementById('fn-offerMentor').textContent='Твой ментор: '+m.name;
@@ -2616,7 +2640,7 @@ var TRIBUTE_MASS_URL = "https://t.me/tribute/app?startapp=s113I";
       html+='<div class="prof-tag">'+(isMember?'Участник сообщества AMORE':'Гостевой доступ')+'</div></div>';
       html+='<div class="plan-box"><div style="display:flex;align-items:center;gap:8px"><span style="color:var(--fg2)">★</span><span style="font-size:13px;font-weight:700">Участие в AMORE</span>';
       if(isMember)html+='<span class="badge hire" style="margin-left:auto">активна</span>';
-      html+='</div><div style="margin:12px 0 4px"><span class="plan-price">'+PRICE_1M+'</span> <span class="plan-per">/ месяц</span> <span style="font-size:11px;color:var(--fg2)">· или 3 месяца за '+PRICE_3M+'</span></div>';
+      html+='</div><div style="margin:12px 0 4px"><span class="plan-price">'+PRICE_1M+'</span> <span class="plan-per">/ месяц</span> <span style="font-size:11px;color:var(--fg2)">· или личное ведение: '+PRICE_3M+' на 3 месяца</span></div>';
       if(isMember){html+='<div style="font-size:11.5px;color:var(--fg2)">Доступ открыт: вакансии, база, обучение и наставники.</div><button class="btn btn-announce" onclick="subscribe()">⚙️ Управлять подпиской</button>';}
       else{html+='<div style="font-size:11.5px;color:var(--fg2);margin-bottom:12px">Открой вакансии, базу, обучение и наставников.</div><button class="btn btn-gold" onclick="subscribe()">Открыть весь путь — '+PRICE_1M+'/мес</button>';}
       html+='</div>';
