@@ -3170,10 +3170,10 @@ var TRIBUTE_MASS_URL = "https://t.me/tribute/app?startapp=s113I";
         h+='<div style="font-size:17px;font-weight:800;line-height:1.35;margin:4px 2px 12px">📩 '+ts.length+' '+ibPlural(ts.length,'ответ','ответа','ответов')+' на твои отклики</div>';
         ts.forEach(function(t){
           h+='<div class="card" style="margin-bottom:10px" onclick="lockSheet(\'reply\')"><div style="display:flex;gap:8px;align-items:baseline"><div class="ib-name" style="flex:1">'+esc(t.name||t.employer)+'</div><div style="font-size:10.5px;color:var(--fg2);flex:0 0 auto">'+esc(ibDate(t.ts))+'</div></div>';
-          if(t.name) h+='<div style="font-size:11px;color:var(--fg2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+esc(t.employer)+'</div>';
+          if(t.name && t.employer) h+='<div style="font-size:11px;color:var(--fg2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+esc(t.employer)+'</div>';
           if(t.subject) h+='<div style="font-size:12.5px;font-weight:700;margin-top:8px">'+esc(t.subject)+'</div>';
           h+='<div class="ib-snip" style="margin-top:4px">'+esc(t.more?String(t.snip).replace(/[.…\s]+$/,'')+'…':t.snip)+'</div>';
-          h+='<div style="font-size:11.5px;font-weight:800;margin-top:8px">🔒 Перевод и письмо целиком — по подписке</div></div>';
+          h+='<div style="font-size:11.5px;font-weight:800;margin-top:8px">🔒 Адрес, перевод и письмо целиком — по подписке</div></div>';
         });
         h+='<div style="font-size:12.5px;color:var(--fg2);line-height:1.5;margin:6px 2px 2px">С подпиской AMORE ты прочитаешь письма с переводом на русский и ответишь прямо из приложения: помощник составит письмо на языке работодателя, а ментор подскажет, что писать.</div>';
         h+='<button class="btn btn-gold" onclick="lockSheet(\'reply\')">Открыть с переводом →</button>';
