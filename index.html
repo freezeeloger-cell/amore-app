@@ -804,7 +804,7 @@
         <div class="fn-h">Готов заниматься этим ближайшие 2–3 месяца?</div>
         <div class="fn-d">Работу в море не находят за неделю. Нужно сделать документы, отправлять отклики и быть на связи с ментором.</div>
       </div>
-      <div class="fn-foot"><button class="fn-btn fn-primary" onclick="fnYes()">Да, я готов 👊</button><div class="fn-skip" onclick="fnStartFree('commit')">Пока не готов. Начну с бесплатного</div></div>
+      <div class="fn-foot"><button class="fn-btn fn-primary" onclick="fnYes()">Да, я готов 👊</button><div class="fn-skip" onclick="fnStartFree('commit')">Пока не готов. Начну с бесплатного: резюме и 5 откликов</div></div>
     </div>
     <!-- 6б. подборка компаний под человека: цифры с сервера из живой базы, контакты скрыты -->
     <div class="fn-screen" id="fn-match">
@@ -831,7 +831,7 @@
       </div>
       <div class="fn-foot">
         <button class="fn-btn fn-primary fn-primary-glow" onclick="fnPay()"><span class="pay-btn-l"></span>&nbsp;→</button>
-        <div class="fn-skip" onclick="fnStartFree('offer')">Сначала попробую бесплатно: резюме, 5 контактов, 3 отклика</div>
+        <div class="fn-skip" onclick="fnStartFree('offer')">Сначала попробую бесплатно: соберу резюме и отправлю 5 откликов</div>
       </div>
     </div>
     <!-- 8. выход: крестик не закрывает молча, а показывает человеку его результат -->
@@ -842,7 +842,7 @@
         <div class="fn-d" id="fn-exitD"></div>
         <div id="fn-exitBox" style="width:100%;max-width:420px;margin-top:20px;text-align:left"></div>
       </div>
-      <div class="fn-foot"><button class="fn-btn fn-primary" id="fn-exitBtn" onclick="fnExitBack()">Вернуться к плану →</button><div class="fn-skip" onclick="fnStartFree('exit')">Начать бесплатно: резюме, 5 контактов, 3 отклика</div></div>
+      <div class="fn-foot"><button class="fn-btn fn-primary" id="fn-exitBtn" onclick="fnExitBack()">Вернуться к плану →</button><div class="fn-skip" onclick="fnStartFree('exit')">Начать бесплатно: резюме и 5 откликов</div></div>
     </div>
   </div>
 
@@ -2354,7 +2354,7 @@ var TRIBUTE_MASS_URL = "https://t.me/tribute/app?startapp=s113I";
           h+='<div class="fn-mt-chips">';
           (m.countries||[]).forEach(function(c){ h+='<span>'+(FLAG[c[0]]?FLAG[c[0]]+' ':'')+esc(c[0])+' '+fnNum(c[1])+'</span>'; });
           h+='</div><div class="fn-mt-chips" style="margin-top:6px">';
-          if(m.phone) h+='<span>📞 с телефоном '+fnNum(m.phone)+'</span>';
+          if(m.phone>=50) h+='<span>📞 с телефоном '+fnNum(m.phone)+'</span>';
           if(m.email) h+='<span>✉️ с почтой '+fnNum(m.email)+'</span>';
           if(m.big) h+='<span>🚢 суда от 28 м: '+fnNum(m.big)+'</span>';
           h+='</div>';
@@ -2430,7 +2430,13 @@ var TRIBUTE_MASS_URL = "https://t.me/tribute/app?startapp=s113I";
       var from=fnCur||'q1'; if(from==='exit'||from==='analyze') return;
       track('fn_skip',{at:from}); fnExitFrom=from; fnExitRender(); fnGo('exit');
     };
-    window.fnStartFree=function(from){ track('fn_free',{from:from||''}); fnMarkDone(); fnTrialStart(); document.getElementById('funnel').className='fn-overlay'; try{ renderHome(); }catch(e){} setTimeout(function(){ switchView('path'); }, 200); };
+    window.fnStartFree=function(from){ track('fn_free',{from:from||''}); fnMarkDone(); fnTrialStart(); document.getElementById('funnel').className='fn-overlay'; try{ renderHome(); }catch(e){}
+      // Бесплатный старт: сразу в конструктор резюме, после него 5 откликов уходят сами. Уже проходил — как раньше, в «Мой путь».
+      var used=false; try{ used=localStorage.getItem('amore_free_pack')==='1'; }catch(e){}
+      if(used || window.__fnPreview){ setTimeout(function(){ switchView('path'); }, 200); return; }
+      var d=fnState.direction||'any';
+      setTimeout(function(){ window.location.href='resume.html?m=0&free=1&dir='+encodeURIComponent(d); }, 350);
+    };
     function fnTrialStart(){
       if(!tg||!tg.initData)return;
       try{ fetch(BACKEND_URL+'/trialStart',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({initData:tg.initData})}).catch(function(){}); }catch(e){}
@@ -3087,7 +3093,7 @@ var TRIBUTE_MASS_URL = "https://t.me/tribute/app?startapp=s113I";
     function inboxLoad(cb){
       if(!tg||!tg.initData){ if(cb)cb(); return; }
       ibPost('/myInbox',{},function(d){
-        if(d.ok){ INBOX={loaded:true, locked:!!d.locked, live:d.live||0, auto:d.auto||0, unread:d.unread||0, last:d.last||null, threads:d.threads||[]}; }
+        if(d.ok){ INBOX={loaded:true, locked:!!d.locked, live:d.live||0, auto:d.auto||0, unread:d.unread||0, last:d.last||null, threads:d.threads||[], teasers:d.teasers||[]}; }
         else { INBOX.error=d.error||'Не удалось загрузить ответы.'; }
         if(cb)cb();
       });
@@ -3106,7 +3112,7 @@ var TRIBUTE_MASS_URL = "https://t.me/tribute/app?startapp=s113I";
       var head='<div class="back" onclick="goBack()">'+ico('left')+' Назад</div><div class="sec-title"><span style="color:var(--fg2)">📩</span> Ответы работодателей</div>';
       if(reload){
         if(!INBOX.loaded) box.innerHTML=head+skel('skel-row',4);
-        inboxLoad(function(){ track('inbox_open',{locked:INBOX.locked?1:0, live:INBOX.live, auto:INBOX.auto}); if(curV==='inbox'){ renderInbox(); if(INBOX.locked && INBOX.live>0) setTimeout(function(){ if(curV==='inbox') lockSheet('reply'); }, 600); } });
+        inboxLoad(function(){ track('inbox_open',{locked:INBOX.locked?1:0, live:INBOX.live, auto:INBOX.auto}); if(curV==='inbox'){ renderInbox(); /* замок сам не выскакивает: гость сначала видит превью писем */ } });
         if(!INBOX.loaded) return;
       }
       if(!INBOX.loaded){ box.innerHTML=head+'<div class="info">'+esc(INBOX.error||'Загружаем…')+'</div>'; return; }
@@ -3134,17 +3140,19 @@ var TRIBUTE_MASS_URL = "https://t.me/tribute/app?startapp=s113I";
       box.innerHTML=h;
     }
     function inboxLockedHTML(){
-      var h='';
-      if(INBOX.live>0){
-        h+='<div class="plan-box" style="margin-top:4px"><div style="font-size:17px;font-weight:800;line-height:1.35">📩 '+INBOX.live+' '+ibPlural(INBOX.live,'работодатель ответил','работодателя ответили','работодателей ответили')+' на твой отклик</div>';
-        if(INBOX.last) h+='<div style="font-size:12px;color:var(--fg2);margin-top:4px">Последнее письмо: '+esc(ibDate(INBOX.last))+'</div>';
-        h+='<div class="ib-msg ib-in ib-blur" style="margin:14px 0 4px;max-width:100%">Hello, thank you for your application. We have looked at your CV and would like to ask you a few questions about your experience and availability. Please let us know when you can start.</div>';
-        h+='<div style="font-size:12.5px;color:var(--fg2);line-height:1.5;margin:10px 0 2px">Письмо уже здесь. С подпиской AMORE ты прочитаешь его с переводом на русский и ответишь прямо из приложения — помощник составит письмо на языке работодателя.</div>';
-        h+='<button class="btn btn-gold" onclick="lockSheet(\'reply\')">Открыть письмо →</button>';
-        h+='<div style="text-align:center;font-size:12px;color:var(--fg2);margin-top:8px">'+PRICE_1M+'/мес или '+PRICE_3M+' за 3 месяца</div></div>';
-        if(INBOX.auto>0) h+='<div style="font-size:12px;color:var(--fg2);margin:0 2px;line-height:1.5">Ещё '+INBOX.auto+' '+ibPlural(INBOX.auto,'автоответ','автоответа','автоответов')+' («в отпуске / не в офисе») — эти письма дошли, человек прочитает позже.</div>';
-      } else if(INBOX.auto>0){
-        h+='<div class="info" style="padding:26px 16px"><div style="font-size:34px">📬</div><div style="margin-top:8px">Автоответов: '+INBOX.auto+' — «в отпуске» или «не в офисе».<br>Значит, твои письма дошли. Живых ответов пока нет.</div></div>';
+      var h='', ts=INBOX.teasers||[];
+      if(ts.length){
+        // Гость видит, кто ответил, тему и первые строки письма. Перевод, письмо целиком и помощь с ответом — по подписке.
+        h+='<div style="font-size:17px;font-weight:800;line-height:1.35;margin:4px 2px 12px">📩 '+ts.length+' '+ibPlural(ts.length,'ответ','ответа','ответов')+' на твои отклики</div>';
+        ts.forEach(function(t){
+          h+='<div class="card" style="margin-bottom:10px" onclick="lockSheet(\'reply\')"><div style="display:flex;gap:8px;align-items:baseline"><div class="ib-name" style="flex:1">'+esc(t.name||t.employer)+'</div><div style="font-size:10.5px;color:var(--fg2);flex:0 0 auto">'+esc(ibDate(t.ts))+'</div></div>';
+          if(t.name) h+='<div style="font-size:11px;color:var(--fg2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+esc(t.employer)+'</div>';
+          if(t.subject) h+='<div style="font-size:12.5px;font-weight:700;margin-top:8px">'+esc(t.subject)+'</div>';
+          h+='<div class="ib-snip" style="margin-top:4px">'+esc(t.more?String(t.snip).replace(/[.…\s]+$/,'')+'…':t.snip)+'</div>';
+          h+='<div style="font-size:11.5px;font-weight:800;margin-top:8px">🔒 Перевод и письмо целиком — по подписке</div></div>';
+        });
+        h+='<div style="font-size:12.5px;color:var(--fg2);line-height:1.5;margin:6px 2px 2px">С подпиской AMORE ты прочитаешь письма с переводом на русский и ответишь прямо из приложения: помощник составит письмо на языке работодателя, а ментор подскажет, что писать.</div>';
+        h+='<button class="btn btn-gold" onclick="lockSheet(\'reply\')">Открыть с переводом →</button>';
       } else {
         h+='<div class="info" style="padding:30px 16px"><div style="font-size:34px">⏳</div><div style="margin-top:8px">Ответов пока нет.<br>Как только работодатель ответит на твой отклик — письмо появится здесь, а в бота придёт уведомление.</div></div>';
         h+='<button class="btn btn-gold" onclick="switchView(\'contacts\')">К базе работодателей →</button>';
