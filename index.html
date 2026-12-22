@@ -1363,7 +1363,7 @@ var TRIBUTE_MASS_URL = "https://t.me/tribute/app?startapp=s113I";
       return (promo?'<div class="promo-bar">'+PROMO.label+'</div>':'')
         +'<div class="price-row rich" id="price-row">'
         +planCardHTML('1m','Подписка',PRICE_1M, promo?('первый месяц, дальше '+PRICE_1M):'в месяц · отмена в любой момент')
-        +planCardHTML('3m','Личное ведение',PRICE_3M, promo?('первые 3 месяца, дальше '+PRICE_3M):'на 3 месяца','<div class="pc-g"><span>'+GUARANTEE_TXT+'</span></div>')
+        +planCardHTML('3m','Личное ведение',PRICE_3M, 'на 3 месяца','<div class="pc-g"><span>'+GUARANTEE_TXT+'</span></div>')
         +'</div>';
     }
     function payBtnLabel(){ return 'Оплатить '+priceNow(SELECTED_PLAN); }
