@@ -248,6 +248,9 @@
     .feat { display: flex; gap: 12px; align-items: center; font-size: 14px; font-weight: 600; color: var(--fg); }
     .feat .fi { width: 32px; height: 32px; border-radius: 10px; background: var(--soft); display: grid; place-items: center; flex: 0 0 auto; }
     .feat .fi svg.i { width: 17px; height: 17px; }
+    .promo-bar { background: var(--fg); color: var(--bg); border-radius: 10px; padding: 6px 10px; font-size: 12.5px; font-weight: 800; text-align: center; margin-bottom: 6px; }
+    .promo-bar ~ .price-row .plan-card.rich { padding: 11px 14px; } .promo-bar ~ .price-row .plan-card.rich .pc-f { margin-top: 7px; gap: 3px 12px; }
+    #fn-offer:has(.promo-bar) .fn-vt { height: 92px; }
     .price-row.rich { grid-template-columns: 1fr; gap: 8px; }
     .plan-card.rich { min-height: 0; padding: 14px 16px; }
     .plan-card.rich .pc-t { font-size: 13px; }
@@ -882,6 +885,11 @@
     }
     var TRIBUTE_URL = "https://t.me/tribute/app?startapp=sUKo";
     var PRICE_3M = "200€", PRICE_1M = "50€"; // 1m — подписка 50€ в месяц; 3m — личное ведение, 200€ на 3 месяца
+    // Новогодняя акция: −20% на первый платёж по обоим тарифам, до конца 31 декабря (по Киеву/Софии). После этой даты
+    // приложение само показывает обычные цены. Скидку в Tribute («Первый период») включает и выключает Даня руками.
+    var PROMO = { until: new Date('2027-01-01T00:00:00+02:00'), p1m: "40€", p3m: "160€", label: "🎄 Новогодняя скидка 20% до 31 декабря" };
+    function promoOn(){ try{ return Date.now() < PROMO.until.getTime(); }catch(e){ return false; } }
+    function priceNow(pl){ return promoOn() ? (pl==='1m'?PROMO.p1m:PROMO.p3m) : (pl==='1m'?PRICE_1M:PRICE_3M); }
     var TRIBUTE_DISCOUNT_URL = "https://t.me/tribute/app?startapp=sUKo_pc_CRABINTOP"; // -10% промокод CRABINTOP
     // Пробный доступ: отдельная подписка Tribute с триалом 24 ч → потом 50€/мес. Одна на всех источников (ментор считается по src в базе).
     var TRIAL_URL = "https://t.me/tribute/app?startapp=s1az4";
@@ -1343,18 +1351,22 @@ var TRIBUTE_MASS_URL = "https://t.me/tribute/app?startapp=s113I";
       '3m':['Всё, что есть в подписке','Ментор в личке все 3 месяца','Личный разбор резюме','Подготовка к звонку с работодателем']
     };
     function planCardHTML(pl, title, price, per, extra){
+      var promo=promoOn();
+      var pr = promo ? ('<s style="font-size:.62em;font-weight:700;color:var(--fg2);margin-right:6px">'+price+'</s>'+priceNow(pl)) : price;
       var h='<div class="plan-card rich'+(SELECTED_PLAN===pl?' on':'')+'" data-plan="'+pl+'" onclick="selectPlan(\''+pl+'\')"><span class="pc-dot">'+ico('check')+'</span>'
-        +'<div class="pc-t">'+title+'</div><div class="pc-p">'+price+' <small>'+per+'</small></div><div class="pc-one">'+PLAN_ONE[pl]+'</div><div class="pc-f">';
+        +'<div class="pc-t">'+title+'</div><div class="pc-p">'+pr+' <small>'+per+'</small></div><div class="pc-one">'+PLAN_ONE[pl]+'</div><div class="pc-f">';
       PLAN_FEATS[pl].forEach(function(f){ h+='<div><i>✓</i>'+f+'</div>'; });
       return h+'</div>'+(extra||'')+'</div>';
     }
     function priceTilesHTML(){
-      return '<div class="price-row rich" id="price-row">'
-        +planCardHTML('1m','Подписка',PRICE_1M,'в месяц · отмена в любой момент')
-        +planCardHTML('3m','Личное ведение',PRICE_3M,'на 3 месяца','<div class="pc-g"><span>'+GUARANTEE_TXT+'</span></div>')
+      var promo=promoOn();
+      return (promo?'<div class="promo-bar">'+PROMO.label+'</div>':'')
+        +'<div class="price-row rich" id="price-row">'
+        +planCardHTML('1m','Подписка',PRICE_1M, promo?('первый месяц, дальше '+PRICE_1M):'в месяц · отмена в любой момент')
+        +planCardHTML('3m','Личное ведение',PRICE_3M, promo?('первые 3 месяца, дальше '+PRICE_3M):'на 3 месяца','<div class="pc-g"><span>'+GUARANTEE_TXT+'</span></div>')
         +'</div>';
     }
-    function payBtnLabel(){ return 'Оплатить '+(SELECTED_PLAN==='1m'?PRICE_1M:PRICE_3M); }
+    function payBtnLabel(){ return 'Оплатить '+priceNow(SELECTED_PLAN); }
     window.selectPlan=function(pl){
       SELECTED_PLAN=pl; hap('select'); track('plan_select',{plan:pl});
       document.querySelectorAll('.plan-card').forEach(function(c){ c.classList.toggle('on', c.getAttribute('data-plan')===pl); });
