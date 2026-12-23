@@ -72,6 +72,18 @@
   .fp-done h3 { font-size: 26px; font-weight: 800; letter-spacing: -.6px; line-height: 1.15; margin: 14px 0 8px; }
   .fp-done p { font-size: 14px; color: var(--fg2); line-height: 1.5; margin: 0 0 16px; }
   .fp-co { background: var(--card); border-radius: 16px; padding: 12px 14px; margin-bottom: 8px; font-size: 14px; font-weight: 700; box-shadow: var(--sh); }
+  .fp-co i { font-style: normal; color: #1FA06A; font-weight: 800; margin-right: 8px; }
+  .fp-in { animation: fpIn .35s ease both; }
+  @keyframes fpIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+  .fp-ok { width: 64px; height: 64px; border-radius: 50%; background: #1FA06A; color: #fff; font-size: 32px; font-weight: 800; display: grid; place-items: center; }
+  .fp-ring { position: relative; width: 132px; height: 132px; margin: 6px 0 4px; }
+  .fp-ring svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+  .fp-ring circle { fill: none; stroke-width: 10; }
+  .fp-r0 { stroke: var(--soft-2); }
+  .fp-r1 { stroke: #1FA06A; stroke-linecap: round; transition: stroke-dashoffset .8s ease; }
+  .fp-num { position: absolute; inset: 0; display: grid; place-items: center; font-size: 30px; font-weight: 800; letter-spacing: -.5px; }
+  .fp-later { text-align: center; font-size: 13.5px; font-weight: 700; color: var(--fg2); padding: 14px 0 2px; cursor: pointer; }
+  @media (prefers-reduced-motion: reduce) { .fp-in { animation: none; } .fp-r1 { transition: none; } }
   .fp-co small { display: block; font-size: 12px; font-weight: 500; color: var(--fg2); margin-top: 2px; }
   .hint { font-size: 11.5px; color: var(--fg3); text-align: center; margin-top: 10px; line-height: 1.5; }
 
@@ -872,14 +884,14 @@
       if(!b64){ alert('Не получилось сохранить резюме. Попробуй ещё раз.'); return; }
       cvStore(b64, name, 'из конструктора');
       cvShowStatus(name, 'из конструктора', false);
-      alert('✅ Резюме сохранено!\n\nТеперь к откликам будет прикладываться «'+name+'».');
+      savedNext(b64, name);
     });
   };
 
   /* ---------- БЕСПЛАТНЫЙ СТАРТ: заполнил четыре поля → 5 откликов уходят сами ---------- */
   var FP_Q=(function(){ try{ return new URLSearchParams(location.search); }catch(e){ return null; } })();
   var FREE_MODE = !IS_MEMBER && !!FP_Q && FP_Q.get('free')==='1';
-  var FP_DIR = (FP_Q && FP_Q.get('dir')) || 'any';
+  var FP_DIR = (FP_Q && FP_Q.get('dir')) || (function(){ try{ return (JSON.parse(localStorage.getItem('amore_fn_state')||'{}').direction)||'any'; }catch(e){ return 'any'; } })();
   var FP_MENTOR = (FP_DIR==='wash'||FP_DIR==='yacht');
   var FP_REQ=[['name','имя латиницей'],['citizenship','гражданство'],['phone','телефон'],['email','почта']];
   function fpMissing(){
@@ -897,13 +909,13 @@
     document.getElementById('fp-title').textContent = miss.length ? ('Заполнено '+done+' из '+FP_REQ.length) : 'Готово, можно отправлять';
     document.getElementById('fp-sub').textContent = miss.length
       ? ('Осталось: '+miss.map(function(r){return r[1];}).join(', ')+'. Опыт и сертификаты можно дописать позже.')
-      : (FP_MENTOR ? 'Нажми кнопку внизу: резюме уйдёт ментору, он напишет тебе в Telegram.' : 'Нажми кнопку внизу: 5 откликов уйдут работодателям сами.');
+      : 'Нажми кнопку внизу. Следующий шаг: отправка резюме.';
     FP_REQ.forEach(function(r){ var el=document.getElementById('f-'+r[0]); if(el && String(data[r[0]]||'').trim().length>1) el.classList.remove('fp-need'); });
   }
   function fpInit(){
     if(!FREE_MODE) return;
     var btn=document.getElementById('main-save');
-    btn.textContent = FP_MENTOR ? 'Сохранить и отправить ментору →' : 'Сохранить и отправить 5 откликов →';
+    btn.textContent = 'Резюме готово, дальше →';
     // в бесплатном старте внизу одна кнопка: остальное (свой файл, скачивание) отвлекает и закрывает пол-экрана
     Array.prototype.forEach.call(btn.parentNode.children, function(el){ if(el!==btn && el.tagName!=='INPUT') el.style.display='none'; });
     var lead=document.querySelector('.lead'); if(lead) lead.textContent = FP_MENTOR
@@ -917,6 +929,14 @@
     fpUpdate(); setTimeout(fpUpdate, 1200);   // второй раз — когда подтянутся сохранённые данные
   }
   var _fpBusy=false;
+  function fpEv(ev, p){ try{ if(!tg||!tg.initData) return; fetch(BACKEND_URL+'/event',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({initData:tg.initData, ev:ev, p:p||null, src:'', m:IS_MEMBER?1:0}),keepalive:true}).catch(function(){}); }catch(e){} }
+  function fpDocs(){ try{ return (JSON.parse(localStorage.getItem('amore_fn_state')||'{}').documents)||''; }catch(e){ return ''; } }
+  function fpEsc(x){ return String(x==null?'':x).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];}); }
+  function fpBox(h){ var box=document.getElementById('fp-done'); box.innerHTML=h; box.className='fp-done on'; try{ box.scrollTop=0; }catch(e){} }
+  function fpClose(){ document.getElementById('fp-done').className='fp-done'; }
+  var FP_BTN='width:100%;min-height:54px;border:0;border-radius:999px;font-family:inherit;font-size:15px;font-weight:800';
+  var _fpCv=null;
+  // Шаг 1: резюме собрано. Отправка — отдельным действием, чтобы человек видел, что именно сейчас произойдёт.
   function freeSend(){
     if(_fpBusy) return;
     var miss=fpMissing();
@@ -928,33 +948,83 @@
     }
     var btn=document.getElementById('main-save'), old=btn.textContent;
     _fpBusy=true; btn.textContent='Собираю резюме…'; btn.disabled=true;
-    var fail=function(msg){ _fpBusy=false; btn.textContent=old; btn.disabled=false; alert(msg||'Не получилось отправить. Проверь интернет и попробуй ещё раз.'); };
     buildCvPdf(function(b64, name){
-      if(!b64){ fail('Не получилось собрать резюме. Попробуй ещё раз.'); return; }
+      _fpBusy=false; btn.textContent=old; btn.disabled=false;
+      if(!b64){ alert('Не получилось собрать резюме. Попробуй ещё раз.'); return; }
       cvStore(b64, name, 'из конструктора');
-      btn.textContent='Отправляю…';
-      fetch(BACKEND_URL+'/freePack',{method:'POST',headers:{'Content-Type':'application/json'},
-        body:JSON.stringify({ initData: tg?tg.initData:'', cvBase64:b64, cvName:name, name:String(data.name).trim(), email:String(data.email).trim(), dir:FP_DIR, docs:(function(){ try{ return (JSON.parse(localStorage.getItem('amore_fn_state')||'{}').documents)||''; }catch(e){ return ''; } })() })})
-        .then(function(r){return r.json();}).then(function(d){
-          if(!d||!d.ok){ fail(d&&d.error); return; }
-          try{ localStorage.setItem('amore_free_pack','1'); }catch(e){}
-          _fpBusy=false; fpDone(d);
-        }).catch(function(){ fail(); });
+      fpReady(b64, name);
     });
   }
-  function fpEsc(x){ return String(x==null?'':x).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];}); }
-  function fpDone(d){
-    var h='<div style="font-size:44px">'+(d.kind==='mentor'?'🤝':'📨')+'</div>';
-    if(d.kind==='mentor'){
-      h+='<h3>Резюме у ментора</h3><p>Он посмотрит его и напишет тебе в Telegram. Обычно это занимает день-два.</p>';
+  function fpReady(b64, name){
+    _fpCv={b64:b64, name:name}; fpEv('cv_ready',{dir:FP_DIR});
+    var h='<div class="fp-ok">✓</div><h3>Резюме готово</h3>';
+    h+= FP_MENTOR
+      ? '<p>Теперь его нужно показать тем, кто набирает людей. Отправим резюме ментору твоего направления, он посмотрит его и напишет тебе в Telegram.</p>'
+      : '<p>Теперь его нужно отправить работодателям. Мы сделаем это за тебя: 5 откликов уйдут компаниям по твоему направлению, каждая получит письмо с твоим резюме.</p>';
+    h+='<div class="fp-co">'+fpEsc(name)+'<small>файл резюме, приложим к каждому письму</small></div>';
+    h+='<div style="margin-top:auto;padding-top:18px"><button class="b-pdf" style="'+FP_BTN+'" onclick="fpSendNow()">'+(FP_MENTOR?'Отправить ментору →':'Отправить работодателям →')+'</button>';
+    h+='<div class="fp-later" onclick="fpClose()">Вернуться и поправить резюме</div></div>';
+    fpBox(h);
+  }
+  // Шаг 2: отправка. Сервер ставит письма в очередь сразу, а экран показывает их по одному.
+  window.fpSendNow=function(){
+    if(_fpBusy || !_fpCv) return; _fpBusy=true; fpEv('cv_send',{dir:FP_DIR});
+    fpBox('<div class="fp-ring" id="fp-ring"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="52" class="fp-r0"/><circle cx="60" cy="60" r="52" class="fp-r1" id="fp-arc"/></svg><div class="fp-num" id="fp-num">…</div></div>'
+      +'<h3 id="fp-h">Готовлю отклики</h3><p id="fp-p">Подбираю компании по твоему направлению.</p><div id="fp-list"></div>');
+    var back=function(msg){ _fpBusy=false; fpReady(_fpCv.b64, _fpCv.name); alert(msg||'Не получилось отправить. Проверь интернет и попробуй ещё раз.'); };
+    fetch(BACKEND_URL+'/freePack',{method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({ initData: tg?tg.initData:'', cvBase64:_fpCv.b64, cvName:_fpCv.name, name:String(data.name).trim(), email:String(data.email).trim(), dir:FP_DIR, docs:fpDocs() })})
+      .then(function(r){return r.json();}).then(function(d){
+        if(!d||!d.ok){ back(d&&d.member?'У тебя уже есть подписка: отклики отправляются из раздела «Контакты».':(d&&d.error)); return; }
+        try{ localStorage.setItem('amore_free_pack','1'); }catch(e){}
+        _fpBusy=false;
+        var list=(d.already && !d.added) ? [] : (d.targets||[]);
+        fpEv('cv_sent',{n:list.length, kind:d.kind||'', already:d.already?1:0});
+        if(!list.length){ fpFinish(d, 0); return; }
+        fpAnimate(d, list);
+      }).catch(function(){ back(); });
+  };
+  function fpArc(part){ var a=document.getElementById('fp-arc'); if(a){ var C=2*Math.PI*52; a.style.strokeDasharray=C; a.style.strokeDashoffset=C*(1-part); } }
+  function fpAnimate(d, list){
+    var n=list.length, i=0;
+    document.getElementById('fp-h').textContent='Отправляю отклики'; fpArc(0);
+    var step=function(){
+      if(i>=n){ setTimeout(function(){ fpFinish(d, n); }, 700); return; }
+      var t=list[i]; i++;
+      document.getElementById('fp-num').textContent=i+'/'+n;
+      document.getElementById('fp-p').textContent='Письмо с резюме уходит в '+t.company;
+      fpArc(i/n);
+      var row=document.createElement('div'); row.className='fp-co fp-in'; row.innerHTML='<i>✓</i>'+fpEsc(t.company)+(t.country?'<small>'+fpEsc(t.country)+'</small>':'');
+      document.getElementById('fp-list').appendChild(row);
+      try{ if(tg&&tg.HapticFeedback) tg.HapticFeedback.impactOccurred('light'); }catch(e){}
+      setTimeout(step, 1100);
+    };
+    setTimeout(step, 500);
+  }
+  function fpFinish(d, n){
+    var h='';
+    if(n){
+      h+='<div class="fp-ring"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="52" class="fp-r1" style="stroke-dasharray:none"/></svg><div class="fp-num">✓</div></div>';
+      h+='<h3>'+(d.already?'Резюме ушло ещё '+n+' '+(n===1?'работодателю':'работодателям'):'Отклики отправлены: '+n)+'</h3>';
+      h+='<p>Скоро придёт ответ от работодателя. Бот напишет тебе в Telegram, а письмо появится в приложении.'+(d.kind==='mentor'||FP_MENTOR?' Ментор тоже получил твоё резюме и напишет тебе сам.':'')+'</p>';
+      (d.targets||[]).forEach(function(t){ h+='<div class="fp-co"><i>✓</i>'+fpEsc(t.company)+(t.country?'<small>'+fpEsc(t.country)+'</small>':'')+'</div>'; });
+      h+='<p style="margin-top:10px">Отвечают не все и не сразу: кто-то за минуты, кто-то за несколько дней.</p>';
+    } else if(d.kind==='mentor'){
+      h+='<div class="fp-ok">✓</div><h3>Резюме у ментора</h3><p>Он посмотрит его и напишет тебе в Telegram. Обычно это занимает день-два.</p>';
     } else {
-      var n=(d.targets||[]).length;
-      h+='<h3>'+(d.already?(d.added?'Резюме уходит ещё: '+n:'Твои отклики уже ушли'):'Отклики уходят: '+n)+'</h3><p>Письма с твоим резюме отправляются этим компаниям. Когда кто-то ответит, бот напишет тебе, а письмо появится в приложении.</p>';
-      (d.targets||[]).forEach(function(t){ h+='<div class="fp-co">'+fpEsc(t.company)+(t.country?'<small>'+fpEsc(t.country)+'</small>':'')+'</div>'; });
-      h+='<p style="margin-top:10px">Отвечают не все и не сразу. Как только придёт ответ, бот напишет.</p>';
+      h+='<div class="fp-ok">✓</div><h3>Твои отклики уже ушли</h3><p>Резюме обновили. Оно уже у всех работодателей, которые сейчас набирают по твоему направлению. Когда кто-то ответит, бот напишет.</p>';
+      (d.targets||[]).forEach(function(t){ h+='<div class="fp-co"><i>✓</i>'+fpEsc(t.company)+(t.country?'<small>'+fpEsc(t.country)+'</small>':'')+'</div>'; });
     }
-    h+='<button class="b-pdf" style="width:100%;margin-top:auto;min-height:54px;border:0;border-radius:999px;font-family:inherit;font-size:15px;font-weight:800" onclick="window.location.href=\'index.html\'">Вернуться в приложение →</button>';
-    var box=document.getElementById('fp-done'); box.innerHTML=h; box.className='fp-done on';
+    h+='<div style="margin-top:auto;padding-top:18px"><button class="b-pdf" style="'+FP_BTN+'" onclick="window.location.href=\'index.html?go=sent\'">Вернуться в приложение →</button></div>';
+    fpBox(h);
+  }
+  // Обычный конструктор (не бесплатный старт): после сохранения человек не остаётся в тупике.
+  function savedNext(b64, name){
+    if(!IS_MEMBER){ var used=false; try{ used=localStorage.getItem('amore_free_pack')==='1'; }catch(e){} if(!fpMissing().length){ fpReady(b64, name); return; } }
+    var h='<div class="fp-ok">✓</div><h3>Резюме сохранено</h3><p>Теперь к каждому отклику будет прикладываться этот файл.</p><div class="fp-co">'+fpEsc(name)+'</div>';
+    h+='<div style="margin-top:auto;padding-top:18px"><button class="b-pdf" style="'+FP_BTN+'" onclick="window.location.href=\'index.html?go=contacts\'">'+(IS_MEMBER?'К работодателям →':'Вернуться в приложение →')+'</button>';
+    h+='<div class="fp-later" onclick="fpClose()">Остаться в резюме</div></div>';
+    fpBox(h);
   }
   window.addEventListener('load', function(){ setTimeout(fpInit, 50); });
   function showSaveHint(url){

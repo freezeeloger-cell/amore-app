@@ -818,9 +818,9 @@
     </div>
     <!-- 5. ментор -->
     <div class="fn-screen" id="fn-mentor">
-      <div class="fn-bk" onclick="fnGo('result')">‹ Назад</div>
+      <div class="fn-bk" onclick="fnMentorBack()">‹ Назад</div>
       <div class="fn-body" id="fn-mentorBox" style="padding-top:calc(58px + var(--safe-top,0px))"></div>
-      <div class="fn-foot"><button class="fn-btn fn-primary" onclick="fnCommit()">Дальше →</button></div>
+      <div class="fn-foot"><button class="fn-btn fn-primary" id="fn-mentorBtn" onclick="fnCommit()">Дальше →</button></div>
     </div>
     <!-- 6. «я готов» -->
     <div class="fn-screen" id="fn-commit">
@@ -1345,6 +1345,7 @@ var TRIBUTE_MASS_URL = "https://t.me/tribute/app?startapp=s113I";
       applies: { t:'Три отклика ушли. Дальше — 5 600 работодателей', d:'У участников: 15 откликов в день, авторассылка сама пишет работодателям каждое утро, ответы приходят прямо в бота с переводом.' },
       mentor:  { t:'Ментор и ветка направления', d:'Ментор твоего направления отвечает в ветке. На личном ведении — в личных сообщениях. В ветке — свежие вакансии, ответы и живые созвоны раз в неделю.' },
       lessons: { t:'Полный курс по твоему направлению', d:'Уроки от людей, которые прошли этот путь: документы, контакты, как писать, что брать с собой.' },
+      docs:    { t:'Документы: с чего начать', d:'Ментор твоего направления скажет, какие документы нужны именно тебе и в каком порядке их делать. Это входит в подписку.' },
       reply:   { t:'Тебе ответил работодатель', d:'Письмо уже ждёт тебя. Участники читают ответы с переводом на русский и отвечают работодателю прямо из приложения — помощник составит письмо на английском или норвежском.' },
       generic: { t:'Доступно участникам AMORE', d:'' }
     };
@@ -1477,9 +1478,13 @@ var TRIBUTE_MASS_URL = "https://t.me/tribute/app?startapp=s113I";
       h+='<div class="det-title">'+esc(L.t)+'</div>';
       if(L.d||extra) h+='<div class="det-sub" style="margin-bottom:6px">'+esc(extra||L.d)+'</div>';
       h+='<div class="feat-list">'
-        +'<div class="feat"><span class="fi">'+ico('send')+'</span>Авторассылка 15 писем в день</div>'
-        +'<div class="feat"><span class="fi">'+ico('mail')+'</span>Ответы работодателей с переводом</div>'
-        +'<div class="feat"><span class="fi">'+ico('chat')+'</span>Ментор по твоему направлению</div>'
+        +(kind==='docs'
+          ? '<div class="feat"><span class="fi">'+ico('chat')+'</span>Ментор скажет, какие документы нужны и где их делать</div>'
+           +'<div class="feat"><span class="fi">'+ico('send')+'</span>Пока делаешь документы, отклики уже работают на тебя</div>'
+           +'<div class="feat"><span class="fi">'+ico('mail')+'</span>Ответы работодателей с переводом и помощь с ответом</div>'
+          : '<div class="feat"><span class="fi">'+ico('mail')+'</span>Адрес работодателя, письмо целиком и перевод</div>'
+           +'<div class="feat"><span class="fi">'+ico('send')+'</span>Ответ работодателю прямо из приложения, вся база и отклики</div>'
+           +'<div class="feat"><span class="fi">'+ico('chat')+'</span>Ментор по твоему направлению</div>')
         +'</div>';
       if(kind==='applies' && PULSE && PULSE.letters24h) h+='<div class="pulse" style="margin:10px 0 0">За сутки участники отправили <b>'+PULSE.letters24h+'</b> откликов работодателям</div>';
       var rv=pickReview(); if(rv) h+='<div class="rv-q"><b>'+esc(rv.name)+'</b> — '+esc(rv.text)+'</div>';
@@ -2097,6 +2102,7 @@ var TRIBUTE_MASS_URL = "https://t.me/tribute/app?startapp=s113I";
       if(fnCur==='exit'){ fnExitBack(); return; }
       if(fnCur==='offer'){ fnOfferBack(); return; }
       if(fnCur==='q2'){ var bk=document.querySelector('#fn-q2 .fn-back'); if(bk && bk.style.display==='none'){ fnSkip(); return; } }
+      if(fnQuick && fnCur==='mentor'){ fnMentorBack(); return; }
       if(FN_BACK[fnCur]){ fnGo(FN_BACK[fnCur]); return; }
       fnSkip();
     };
@@ -2126,15 +2132,17 @@ var TRIBUTE_MASS_URL = "https://t.me/tribute/app?startapp=s113I";
     // Карточка плана на главной для гостя: результат воронки остаётся с человеком.
     function fnPlanCardHTML(){
       if(isMember || !guestConfirmed) return '';
-      var st=fnLoadState(); if(!st.direction || !st.citizenship) return '';
-      var d=FN_DIR[st.direction]||FN_DIR.any, parts=[st.direction==='any'?'направление подберём вместе':d.n];
-      if(st.total) parts.push(fnNum(st.total)+' компаний');
-      return '<div class="prow" style="border:1.5px solid var(--fg);margin-bottom:12px" onclick="fnOpenPlan()"><div class="prow-ico" style="font-size:20px">'+d.i+'</div><div style="flex:1;min-width:0"><div class="prow-t">Твой план</div><div class="prow-s">'+esc(parts.join(' · '))+'</div></div><div style="font-size:12.5px;font-weight:800;white-space:nowrap">Продолжить →</div></div>';
+      var used=false; try{ used=localStorage.getItem('amore_free_pack')==='1'; }catch(e){}
+      var row=function(ico,t1,t2,act,cta){ return '<div class="prow" style="border:1.5px solid var(--fg);margin-bottom:12px" onclick="'+act+'"><div class="prow-ico" style="font-size:20px">'+ico+'</div><div style="flex:1;min-width:0"><div class="prow-t">'+t1+'</div><div class="prow-s">'+t2+'</div></div><div style="font-size:13px;font-weight:800;white-space:nowrap">'+cta+' →</div></div>'; };
+      if(used) return row('📨','Отклики отправлены','ждём ответа работодателей','fnWaitOpen()','Ответы');
+      return row('📄','Собери резюме','5 откликов уйдут работодателям бесплатно','fnOpenPlan()','Начать');
     }
+    window.fnWaitOpen=function(){ track('fn_card',{k:'wait'}); hap('select'); switchView('inbox'); };
     window.fnOpenPlan=function(){ track('fn_card'); hap('select'); showFunnel(); };
     function fnMentorObj(){ var tgn=fnDir().tg; return MENTORS.filter(function(m){return m.tg===tgn;})[0]||MENTORS[0]; }
     function showFunnel(){
       if(!fnAllowed()) return;   // участнику и «неизвестно кому» воронку не показываем никогда
+      if(!window.__fnOld){ showJobsQuick('app'); return; }   // новый путь: сначала резюме и отклики, цена — когда придёт ответ
       track('fn_show'); fnLeadSent=false; fnState=fnLoadState();   // fnFromBot здесь не трогаем: его ставит вход из бота/напоминания
       ['fn-g1','fn-g2'].forEach(function(id){var e=document.getElementById(id);if(e)e.style.width='0';});
       document.getElementById('funnel').className='fn-overlay on';
@@ -2155,20 +2163,24 @@ var TRIBUTE_MASS_URL = "https://t.me/tribute/app?startapp=s113I";
     // Короткий вход по кнопке «Отправить резюме» из рассылки о вакансиях: направление → документы → конструктор резюме.
     // Экранов плана, ментора и цены здесь нет: цену человек увидит, когда придёт ответ.
     var fnQuick=false;
-    function showJobsQuick(){
+    function showJobsQuick(from, dir){
       if(!fnAllowed()) return;
       var used=false; try{ used=localStorage.getItem('amore_free_pack')==='1'; }catch(e){}
-      track('jobs_open',{used:used?1:0});
-      if(used){ jobsMore(); return; }
-      fnQuick=true; fnState=fnLoadState();
+      if(from==='jobs') track('jobs_open',{used:used?1:0});
+      if(used && !window.__fnPreview){ if(from==='jobs') jobsMore(); else if(from!=='app') switchView('inbox'); return; }
+      fnQuick=true; fnState=fnLoadState(); if(dir && FN_DIR[dir]) fnState.direction=dir;
+      fnLeadSent=false; fnFromBot=(from==='bot');
+      track('fn_show',{from:from||'app',dir:fnState.direction||'',q:1});
       var qs=document.querySelector('#fn-q1 .fn-qs'); if(qs) qs.textContent='Два вопроса, и твоё резюме уйдёт работодателям, которые сейчас набирают.';
       ['fn-g1','fn-g3'].forEach(function(id){var e=document.getElementById(id);if(e)e.style.width='0';});
       document.getElementById('funnel').className='fn-overlay on';
-      fnGo('q1');
+      if(!fnState.direction) fnGo('q1');
+      else if(fnState.documents!=='yes' && fnState.documents!=='no'){ fnSaveState(); fnGo('qd'); }
+      else { fnSaveState(); fnMentor(); }
     }
     function fnQuickGo(){
       var d=fnState.direction||'any';
-      track('jobs_go',{dir:d,docs:fnState.documents||''}); fnQuick=false; fnMarkDone(); fnTrialStart();
+      track('fn_free',{from:'quick',dir:d,docs:fnState.documents||''}); fnQuick=false; fnMarkDone(); fnTrialStart();
       document.getElementById('funnel').className='fn-overlay';
       setTimeout(function(){ window.location.href='resume.html?m=0&free=1&dir='+encodeURIComponent(d); }, 250);
     }
@@ -2177,7 +2189,7 @@ var TRIBUTE_MASS_URL = "https://t.me/tribute/app?startapp=s113I";
       if(!tg||!tg.initData) return;
       fetch(BACKEND_URL+'/freePackMore',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({initData:tg.initData})})
         .then(function(r){return r.json();}).then(function(d){
-          if(d&&d.ok&&d.none){ try{ localStorage.removeItem('amore_free_pack'); }catch(e){} showJobsQuick(); return; }
+          if(d&&d.ok&&d.none){ try{ localStorage.removeItem('amore_free_pack'); }catch(e){} showJobsQuick('jobs'); return; }
           var a=(d&&d.ok&&d.added)||[];
           track('jobs_more',{n:a.length});
           if(a.length) popup('Готово. Твоё резюме ушло ещё '+a.length+' '+(a.length===1?'работодателю':'работодателям')+':\n'+a.map(function(x){return '• '+x.company;}).join('\n')+'\n\nКогда ответят, бот напишет.');
@@ -2187,6 +2199,7 @@ var TRIBUTE_MASS_URL = "https://t.me/tribute/app?startapp=s113I";
     function showFunnelFromBot(gp){
       if(!fnAllowed()) return;
       var dir=FN_DIR[gp.dir]?gp.dir:'', cit=({ua:1,eu:1,md:1,other:1})[gp.cit]?gp.cit:'';
+      if(gp.from!=='reminder'){ showJobsQuick('bot', dir); return; }
       if(!dir){ showFunnel(); return; }
       var old=fnLoadState();
       if(!cit && old.citizenship) cit=old.citizenship;
@@ -2222,7 +2235,7 @@ var TRIBUTE_MASS_URL = "https://t.me/tribute/app?startapp=s113I";
       fnState[key]=val; track('fn_pick',{k:key,v:val}); hap('select');
       var box=el.parentNode; box.querySelectorAll('.fn-opt').forEach(function(o){o.className='fn-opt';}); el.className='fn-opt fn-sel';
       setTimeout(function(){
-        if(fnQuick){ fnSaveState(); if(key==='direction') fnGo('qd'); else fnQuickGo(); return; }
+        if(fnQuick){ fnSaveState(); if(key==='direction') fnGo('qd'); else fnMentor(); return; }
         if(key==='direction')fnGo('q2');
         else { fnSaveState(); fnGo('analyze'); setTimeout(fnPlan,1300); }
       },300);
@@ -2291,6 +2304,7 @@ var TRIBUTE_MASS_URL = "https://t.me/tribute/app?startapp=s113I";
         +'<div class="fn-feat"><span class="fn-fi">✓</span> Закрытая группа участников по твоему направлению</div></div>';
       h+='<div id="fn-revBox">'+fnReviewsHTML()+'</div>';
       document.getElementById('fn-mentorBox').innerHTML=h;
+      var mb=document.getElementById('fn-mentorBtn'); if(mb) mb.textContent=fnQuick?'Собрать резюме →':'Дальше →';
       track('fn_step',{s:'mentor',dir:fnState.direction||''}); fnGo('mentor');
     };
     // Кружок ментора: тот же, что в боте (/mentor_video). Играет сам без звука, по нажатию — со звуком с начала.
@@ -2426,7 +2440,8 @@ var TRIBUTE_MASS_URL = "https://t.me/tribute/app?startapp=s113I";
       var src=r.photo?r.photo:(isImgFile(r.link)?r.link:''); var im=String(src).split(/[,\n;]+/).map(function(x){return x.trim();}).filter(function(x){return x;})[0];
       if(im) openImg(im);
     };
-    window.fnCommit=function(){ track('fn_step',{s:'commit'}); fnGo('commit'); };
+    window.fnCommit=function(){ if(fnQuick){ fnQuickGo(); return; } track('fn_step',{s:'commit'}); fnGo('commit'); };
+    window.fnMentorBack=function(){ fnGo(fnQuick?'qd':'result'); };
     window.fnYes=function(){ track('fn_yes'); hap('select'); fnMatch(); };
     // Подборка под человека перед ценой. Для замывки и яхт контактов в базе нет — туда ведёт ментор, экран пропускаем.
     var fnMatchShown=false;
@@ -3281,6 +3296,15 @@ var TRIBUTE_MASS_URL = "https://t.me/tribute/app?startapp=s113I";
         // Гость видит, кто ответил, тему и первые строки письма. Перевод, письмо целиком и помощь с ответом — по подписке.
         h+='<div style="font-size:17px;font-weight:800;line-height:1.35;margin:4px 2px 12px">📩 '+ts.length+' '+ibPlural(ts.length,'ответ','ответа','ответов')+' на твои отклики</div>';
         ts.forEach(function(t){
+          if(t.free){
+            // работодатель ответил, что нужны документы: это показываем целиком и бесплатно, а продаём помощь с документами
+            h+='<div class="card" style="margin-bottom:10px"><div style="display:flex;gap:8px;align-items:baseline"><div class="ib-name" style="flex:1">'+esc(t.name)+'</div><div style="font-size:10.5px;color:var(--fg2);flex:0 0 auto">'+esc(ibDate(t.ts))+'</div></div>';
+            h+='<div style="font-size:13px;font-weight:800;margin-top:8px">Работодатель пишет: для работы на борту нужны документы</div>';
+            h+='<div class="ib-snip" style="margin-top:6px;white-space:pre-wrap;-webkit-line-clamp:unset;display:block;overflow:visible">'+esc(t.body||t.snip)+'</div>';
+            h+='<div style="margin-top:12px;padding-top:12px;border-top:1px solid var(--line);font-size:13px;line-height:1.5"><b>Что дальше.</b> В AMORE ментор твоего направления скажет, какие именно документы нужны и в каком порядке их делать, чтобы не тратить время и деньги на лишнее.</div>';
+            h+='<button class="btn btn-gold" style="margin-top:12px" onclick="lockSheet(\'docs\')">Как сделать документы →</button></div>';
+            return;
+          }
           h+='<div class="card" style="margin-bottom:10px" onclick="lockSheet(\'reply\')"><div style="display:flex;gap:8px;align-items:baseline"><div class="ib-name" style="flex:1">'+esc(t.name||t.employer)+'</div><div style="font-size:10.5px;color:var(--fg2);flex:0 0 auto">'+esc(ibDate(t.ts))+'</div></div>';
           if(t.name && t.employer) h+='<div style="font-size:11px;color:var(--fg2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+esc(t.employer)+'</div>';
           if(t.subject) h+='<div style="font-size:12.5px;font-weight:700;margin-top:8px">'+esc(t.subject)+'</div>';
@@ -3288,7 +3312,7 @@ var TRIBUTE_MASS_URL = "https://t.me/tribute/app?startapp=s113I";
           h+='<div style="font-size:11.5px;font-weight:800;margin-top:8px">🔒 Адрес, перевод и письмо целиком — по подписке</div></div>';
         });
         h+='<div style="font-size:12.5px;color:var(--fg2);line-height:1.5;margin:6px 2px 2px">С подпиской AMORE ты прочитаешь письма с переводом на русский и ответишь прямо из приложения: помощник составит письмо на языке работодателя, а ментор подскажет, что писать.</div>';
-        h+='<button class="btn btn-gold" onclick="lockSheet(\'reply\')">Открыть с переводом →</button>';
+        if(ts.some(function(x){return !x.free;})) h+='<button class="btn btn-gold" onclick="lockSheet(\'reply\')">Открыть с переводом →</button>';
       } else {
         h+='<div class="info" style="padding:30px 16px"><div style="font-size:34px">⏳</div><div style="margin-top:8px">Ответов пока нет.<br>Как только работодатель ответит на твой отклик — письмо появится здесь, а в бота придёт уведомление.</div></div>';
         h+='<button class="btn btn-gold" onclick="switchView(\'contacts\')">К базе работодателей →</button>';
@@ -3461,7 +3485,7 @@ var TRIBUTE_MASS_URL = "https://t.me/tribute/app?startapp=s113I";
         if(sp==='inbox'||sp==='inbox_auto'){ window.__goInbox=(sp==='inbox_auto'?'auto':'live'); window.__deepLink=true; }
         try{ if(new URLSearchParams(location.search).get('go')==='inbox'){ window.__goInbox='live'; window.__deepLink=true; } }catch(e){}
         // из бота: кнопка «Шаг n» → ?go=stepN
-        try{ if(new URLSearchParams(location.search).get('go')==='jobs'){ window.__goJobs=true; window.__deepLink=true; } }catch(e){}
+        try{ var _g=new URLSearchParams(location.search).get('go'); if(_g==='jobs'){ window.__goJobs=true; window.__deepLink=true; } if(_g==='sent'||_g==='contacts'){ window.__goView=_g; window.__deepLink=true; } }catch(e){}
         try{ var go=new URLSearchParams(location.search).get('go')||''; var gm=go.match(/^step([1-5])$/); if(gm){ window.__goStep=parseInt(gm[1],10); window.__deepLink=true; } if(go==='pay'){ window.__goPay=true; window.__deepLink=true; } if(go==='plan'){ var _qs=new URLSearchParams(location.search); window.__goPlan={dir:_qs.get('dir')||'',cit:_qs.get('cit')||''}; window.__deepLink=true; if(_qs.get('preview')==='1') window.__fnPreview=true; } }catch(e){}
       }catch(e){}
       if(tg.BackButton){ try{ tg.BackButton.onClick(function(){ if(fnIsOpen()) fnBackBtn(); else goBack(); }); }catch(e){} }
@@ -3504,7 +3528,8 @@ var TRIBUTE_MASS_URL = "https://t.me/tribute/app?startapp=s113I";
           renderHome(); loadVacancies(); updateSplashBtn(); pulseLoad(); setTimeout(function(){ if(CONTACTS.length===0) loadContacts(true); }, 800); if(window.__openPath&&isMember){ window.__openPath=false; setTimeout(function(){ switchView('path'); }, 400); }
           if(window.__goInbox){ inboxTab=window.__goInbox; window.__goInbox=null; setTimeout(function(){ switchView('inbox'); }, 500); } else { setTimeout(function(){ inboxLoad(function(){ if(curV==='home') renderHome(); }); }, 1200); }
           if(window.__goPlan){ var gp=window.__goPlan; window.__goPlan=null; setTimeout(function(){ if(fnAllowed()) showFunnelFromBot(gp); else if(isMember) switchView('path'); }, 550); }
-          if(window.__goJobs){ window.__goJobs=false; setTimeout(function(){ if(fnAllowed()) showJobsQuick(); }, 550); }
+          if(window.__goView){ var _gv=window.__goView; window.__goView=''; if(_gv==='contacts') setTimeout(function(){ switchView('contacts'); }, 500); else setTimeout(function(){ try{ renderHome(); }catch(e){} }, 300); }
+          if(window.__goJobs){ window.__goJobs=false; setTimeout(function(){ if(fnAllowed()) showJobsQuick('jobs'); }, 550); }
           if(window.__goStep){ var gs=window.__goStep; window.__goStep=0; setTimeout(function(){ goPathStep(gs); }, 500); }
           if(window.__goPay){ window.__goPay=false; _lastLock='bot_offer'; setTimeout(function(){ if(isTrial) trialUpsell('bot'); else if(!isMember && guestConfirmed){ if(fnOfferSeen()) paySheet(); else showFunnelFromReminder(); } }, 700); } });
     })();
