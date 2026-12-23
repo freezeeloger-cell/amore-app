@@ -100,13 +100,158 @@
   .cv-evessel { font-size: 13.5px; font-weight: 800; color: #1d2832; }
   .cv-erole { font-size: 12px; color: #6B7E8C; margin-top: 2px; }
   .cv-edu .cv-erole { display: none; }
+
+  /* ===== НОВЫЕ ШАБЛОНЫ (выбор в конструкторе; на резюме нет слова AMORE) ===== */
+  #cv-paper.tn { display: block; position: relative; overflow: hidden; }
+  .tn * { box-sizing: border-box; margin: 0; padding: 0; }
+  #cv-paper svg.i { width: 1em; height: 1em; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex: 0 0 auto; }
+  #cv-paper .cvp { display: block; width: 100%; height: 100%; object-fit: cover; background: #C3CAD1; }
+  #cv-paper .cvp0 { background: #C3CAD1 url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='40' r='18' fill='%23EEF0F2'/><path d='M14 104c2-26 17-38 36-38s34 12 36 38z' fill='%23EEF0F2'/></svg>") center/cover; }
+  #cv-paper.tn .t, #cv-paper.tn .r, #cv-paper.tn .v { word-break: break-word; }
+
+  /* Волна */
+  #cv-paper.t-wave { font-family: 'Archivo', 'Manrope', sans-serif; color: #17303A; }
+  .t-wave .band { height: 236px; background: #0F4C5C; position: relative; color: #fff; overflow: hidden; }
+  .t-wave .band svg.w { position: absolute; left: 0; bottom: -1px; width: 100%; height: 70px; }
+  .t-wave .band .o1 { position: absolute; right: -60px; top: -70px; width: 260px; height: 260px; border-radius: 50%; border: 34px solid rgba(255,255,255,.07); }
+  .t-wave .band .o2 { position: absolute; right: 150px; top: 120px; width: 90px; height: 90px; border-radius: 50%; background: rgba(255,255,255,.06); }
+  .t-wave .pw { position: absolute; left: 54px; top: 74px; width: 186px; height: 186px; border-radius: 50%; border: 7px solid #fff; box-shadow: 0 10px 30px rgba(15,76,92,.28); overflow: hidden; background: #C3CAD1; }
+  .t-wave .pw .cvp { border-radius: 50%; }
+  .t-wave .nm { position: absolute; left: 272px; right: 40px; top: 62px; }
+  .t-wave h1 { font-weight: 800; letter-spacing: -.6px; line-height: 1.05; }
+  .t-wave .tag { display: inline-flex; gap: 8px; align-items: center; margin-top: 12px; background: #E9B872; color: #3B2A0C; font-weight: 800; font-size: 13px; padding: 6px 13px; border-radius: 20px; }
+  .t-wave .chips { margin: 22px 54px 0 272px; display: flex; flex-wrap: wrap; gap: 9px; min-height: 44px; }
+  .t-wave .chip { display: flex; gap: 8px; align-items: center; font-size: 13.5px; font-weight: 600; background: #EEF4F5; border-radius: 22px; padding: 8px 14px; word-break: break-all; }
+  .t-wave .chip svg { color: #0F4C5C; font-size: 15px; }
+  .t-wave .body { display: grid; grid-template-columns: 1fr 236px; gap: 38px; padding: 34px 54px; }
+  .t-wave h2 { display: flex; gap: 12px; align-items: center; font-size: 19px; font-weight: 800; margin-bottom: 20px; }
+  .t-wave h2 span { width: 38px; height: 38px; border-radius: 50%; background: #0F4C5C; color: #fff; display: grid; place-items: center; font-size: 18px; flex: 0 0 auto; }
+  .t-wave .sec { margin-bottom: 34px; }
+  .t-wave .tl { border-left: 2px dashed #B9CDD2; margin-left: 18px; padding-left: 28px; }
+  .t-wave .e { position: relative; margin-bottom: 22px; }
+  .t-wave .e::before { content: ''; position: absolute; left: -37px; top: 4px; width: 16px; height: 16px; border-radius: 50%; background: #E9B872; border: 3px solid #fff; box-shadow: 0 0 0 2px #0F4C5C; }
+  .t-wave .e .p { display: inline-block; font-size: 12.5px; font-weight: 800; color: #0F4C5C; background: #F6EBD6; border-radius: 6px; padding: 3px 9px; }
+  .t-wave .e .t { font-size: 17px; font-weight: 800; margin-top: 7px; }
+  .t-wave .e .r { font-size: 14px; color: #536A73; margin-top: 3px; }
+  .t-wave .rings { display: grid; grid-template-columns: 1fr 1fr; gap: 18px 10px; }
+  .t-wave .ring { text-align: center; font-size: 13.5px; font-weight: 600; word-break: break-word; }
+  .t-wave .ring svg { width: 78px; height: 78px; display: block; margin: 0 auto 6px; }
+  .t-wave .box { background: #EEF4F5; border-radius: 18px; padding: 20px; }
+  .t-wave .ir { display: flex; gap: 11px; margin-bottom: 13px; font-size: 13.5px; }
+  .t-wave .ir:last-child { margin: 0; }
+  .t-wave .ir svg { color: #0F4C5C; font-size: 17px; margin-top: 1px; }
+  .t-wave .ir b { display: block; font-size: 11.5px; color: #5E7780; font-weight: 600; }
+
+  /* Карточки */
+  #cv-paper.t-cards { font-family: 'IBM Plex Sans', 'Manrope', sans-serif; color: #141B2D; background: #E9EDF4; padding: 30px; }
+  .t-cards .card { background: #fff; border-radius: 22px; padding: 26px 28px; box-shadow: 0 2px 0 rgba(20,27,45,.05); }
+  .t-cards .head { display: flex; gap: 26px; align-items: center; position: relative; overflow: hidden; }
+  .t-cards .head::after { content: ''; position: absolute; right: -50px; top: -50px; width: 190px; height: 190px; border-radius: 44px; background: #2347D9; transform: rotate(18deg); opacity: .08; }
+  .t-cards .pw { width: 150px; height: 150px; border-radius: 28px; flex: 0 0 auto; overflow: hidden; background: #C3CAD1; }
+  .t-cards .pw .cvp { border-radius: 28px; }
+  .t-cards h1 { font-weight: 700; letter-spacing: -.6px; line-height: 1.08; }
+  .t-cards .ul { width: 64px; height: 6px; border-radius: 3px; background: #2347D9; margin: 14px 0 16px; }
+  .t-cards .cg { display: grid; grid-template-columns: auto auto; gap: 9px 26px; justify-content: start; font-size: 13.5px; font-weight: 500; position: relative; z-index: 1; }
+  .t-cards .cg div { display: flex; gap: 9px; align-items: center; word-break: break-all; }
+  .t-cards .sq { width: 28px; height: 28px; border-radius: 9px; background: #E6EBFC; color: #2347D9; display: grid; place-items: center; font-size: 15px; flex: 0 0 auto; }
+  .t-cards .grid { display: grid; grid-template-columns: 1.5fr 1fr; gap: 18px; margin-top: 18px; align-items: start; }
+  .t-cards .col { display: grid; gap: 18px; }
+  .t-cards h2 { display: flex; gap: 11px; align-items: center; font-size: 18px; font-weight: 700; margin-bottom: 18px; }
+  .t-cards h2 .sq { width: 36px; height: 36px; border-radius: 11px; background: #2347D9; color: #fff; font-size: 18px; }
+  .t-cards .e { display: grid; grid-template-columns: 86px 1fr; gap: 16px; padding: 14px 0; border-top: 1px solid #E7EAF1; }
+  .t-cards .e.first { border: 0; padding-top: 0; }
+  .t-cards .e .p { background: #F1F3F9; border-radius: 12px; text-align: center; padding: 9px 4px; font-size: 11.5px; font-weight: 500; color: #4A5570; line-height: 1.35; align-self: start; }
+  .t-cards .e .p b { display: block; font-size: 15px; color: #2347D9; font-weight: 700; }
+  .t-cards .e .t { font-size: 16.5px; font-weight: 700; margin-top: 3px; }
+  .t-cards .e .r { font-size: 13.5px; color: #4A5570; margin-top: 4px; }
+  .t-cards .lg { margin-bottom: 15px; font-size: 14px; font-weight: 500; }
+  .t-cards .lg:last-child { margin: 0; }
+  .t-cards .seg5 { display: grid; grid-template-columns: repeat(5,1fr); gap: 5px; margin-top: 7px; }
+  .t-cards .seg5 i { height: 8px; border-radius: 4px; background: #E1E6F0; }
+  .t-cards .seg5 i.f { background: #2347D9; }
+  .t-cards .ir { display: flex; gap: 11px; align-items: center; margin-bottom: 13px; font-size: 13.5px; font-weight: 500; }
+  .t-cards .ir:last-child { margin: 0; }
+  .t-cards .ir b { display: block; font-size: 11.5px; color: #6A7590; font-weight: 400; }
+
+  /* Графит и золото */
+  #cv-paper.t-graphite { font-family: 'Manrope', sans-serif; color: #1D2126; }
+  .t-graphite .gtop { background: #1E2329; color: #fff; min-height: 356px; position: relative; padding: 50px 54px 40px; overflow: hidden; }
+  .t-graphite .gtop::before { content: ''; position: absolute; right: -90px; top: -90px; width: 300px; height: 300px; background: #E3B341; transform: rotate(45deg); }
+  .t-graphite .gtop::after { content: ''; position: absolute; right: 120px; top: -150px; width: 36px; height: 420px; background: rgba(227,179,65,.28); transform: rotate(45deg); }
+  .t-graphite .hd { display: flex; gap: 30px; align-items: center; position: relative; z-index: 1; padding-right: 150px; }
+  .t-graphite .pw { width: 158px; height: 158px; border-radius: 50%; border: 3px solid #E3B341; padding: 7px; flex: 0 0 auto; }
+  .t-graphite .pw .cvp { border-radius: 50%; }
+  .t-graphite h1 { font-weight: 800; letter-spacing: -1px; line-height: 1.05; }
+  .t-graphite .gl { width: 74px; height: 4px; background: #E3B341; margin-top: 16px; }
+  .t-graphite .ig { display: grid; grid-template-columns: 1fr 1.7fr 1fr; gap: 18px 22px; margin-top: 34px; position: relative; z-index: 1; }
+  .t-graphite .ig div { display: flex; gap: 11px; font-size: 13.5px; font-weight: 500; line-height: 1.3; word-break: break-word; }
+  .t-graphite .ig svg { color: #E3B341; font-size: 18px; margin-top: 2px; }
+  .t-graphite .ig b { display: block; font-size: 11px; color: #9AA3AD; font-weight: 500; margin-bottom: 2px; }
+  .t-graphite .body { display: grid; grid-template-columns: 1fr 232px; gap: 40px; padding: 40px 54px; }
+  .t-graphite h2 { font-size: 14px; font-weight: 800; letter-spacing: 2.2px; text-transform: uppercase; display: flex; align-items: center; gap: 12px; margin-bottom: 22px; }
+  .t-graphite h2 i { width: 12px; height: 12px; background: #E3B341; transform: rotate(45deg); flex: 0 0 auto; }
+  .t-graphite h2 u { flex: 1; height: 2px; background: #1E2329; }
+  .t-graphite .sec { margin-bottom: 34px; }
+  .t-graphite .e { display: grid; grid-template-columns: 128px 1fr; gap: 18px; margin-bottom: 20px; }
+  .t-graphite .e .p { font-size: 12.5px; font-weight: 800; color: #8A6A12; padding-top: 3px; border-right: 2px solid #E3B341; }
+  .t-graphite .e .t { font-size: 17px; font-weight: 800; }
+  .t-graphite .e .r { font-size: 14px; color: #5B636D; margin-top: 3px; }
+  .t-graphite .lbox { background: #F5F3EE; border-top: 4px solid #E3B341; padding: 22px; }
+  .t-graphite .lg { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 14px; font-weight: 800; margin-bottom: 14px; }
+  .t-graphite .lg:last-child { margin: 0; }
+  .t-graphite .dm { white-space: nowrap; }
+  .t-graphite .dm i { display: inline-block; width: 11px; height: 11px; margin-left: 5px; border: 2px solid #1E2329; transform: rotate(45deg); }
+  .t-graphite .dm i.f { background: #E3B341; border-color: #E3B341; }
+
+  /* Рамка */
+  #cv-paper.t-frame { font-family: 'Source Serif 4', Georgia, serif; color: #23181A; background: #FCFAF6; text-align: center; padding: 60px 78px; }
+  .t-frame .f1 { position: absolute; left: 20px; right: 20px; top: 20px; bottom: 20px; border: 2px solid #7A1F2B; }
+  .t-frame .f2 { position: absolute; left: 27px; right: 27px; top: 27px; bottom: 27px; border: 1px solid #7A1F2B; }
+  .t-frame .cr { position: absolute; width: 26px; height: 26px; background: #FCFAF6; z-index: 2; }
+  .t-frame .cr i { position: absolute; left: 7px; top: 7px; right: 7px; bottom: 7px; background: #7A1F2B; transform: rotate(45deg); }
+  .t-frame .in { position: relative; z-index: 3; }
+  .t-frame .pw { width: 150px; height: 150px; border-radius: 50%; margin: 0 auto; padding: 5px; box-shadow: 0 0 0 2px #7A1F2B; background: #FCFAF6; }
+  .t-frame .pw .cvp { border-radius: 50%; }
+  .t-frame h1 { font-weight: 600; letter-spacing: .5px; margin-top: 22px; line-height: 1.12; }
+  .t-frame .orn { display: flex; align-items: center; justify-content: center; gap: 12px; margin: 14px 0 18px; }
+  .t-frame .orn u { width: 90px; height: 1px; background: #7A1F2B; }
+  .t-frame .orn i { width: 9px; height: 9px; background: #7A1F2B; transform: rotate(45deg); }
+  .t-frame .ct { display: flex; flex-wrap: wrap; justify-content: center; gap: 9px 26px; font-size: 14.5px; }
+  .t-frame .ct span { display: flex; gap: 8px; align-items: center; word-break: break-all; }
+  .t-frame .ct svg { color: #7A1F2B; font-size: 16px; }
+  .t-frame h2 { font-size: 15px; font-weight: 700; letter-spacing: 3px; text-transform: uppercase; color: #7A1F2B; display: flex; align-items: center; gap: 16px; margin: 34px 0 20px; }
+  .t-frame h2 u { flex: 1; height: 1px; background: #C9A9AE; }
+  .t-frame .e { display: grid; grid-template-columns: 170px 1fr; text-align: left; margin-bottom: 16px; gap: 22px; }
+  .t-frame .e .p { text-align: right; font-size: 14px; font-style: italic; color: #6B5357; padding-top: 2px; }
+  .t-frame .e .t { font-size: 17.5px; font-weight: 700; }
+  .t-frame .e .r { font-size: 14.5px; color: #4E3B3E; margin-top: 2px; }
+  .t-frame .kv { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px 34px; font-size: 14.5px; }
+  .t-frame .kv b { display: block; font-size: 12px; font-weight: 400; font-style: italic; color: #6B5357; margin-bottom: 2px; }
+  .t-frame .lgs { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px 40px; font-size: 15px; font-weight: 600; }
+  .t-frame .dt { display: block; margin-top: 6px; white-space: nowrap; }
+  .t-frame .dt i { display: inline-block; width: 8px; height: 8px; border-radius: 50%; border: 1.5px solid #7A1F2B; margin: 0 2.5px; }
+  .t-frame .dt i.f { background: #7A1F2B; }
+
+  /* выбор шаблона */
+  .tpl-row { display: flex; gap: 10px; overflow-x: auto; padding: 2px 2px 8px; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
+  .tpl-row::-webkit-scrollbar { display: none; }
+  .tpl-b { flex: 0 0 auto; width: 78px; border: 0; background: transparent; padding: 0; font-family: 'Manrope', -apple-system, system-ui, sans-serif; font-size: 12px; font-weight: 700; color: var(--fg2); cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  .tpl-b i { display: block; width: 78px; height: 104px; border-radius: 10px; margin-bottom: 6px; box-shadow: 0 0 0 1px var(--soft-2); position: relative; overflow: hidden; }
+  .tpl-b.on { color: var(--fg); }
+  .tpl-b.on i { box-shadow: 0 0 0 3px var(--fg); }
+  .tpl-b i.m-amore { background: linear-gradient(90deg,#3C4856 33%,#fff 33%); }
+  .tpl-b i.m-wave { background: radial-gradient(circle at 30% 30%, #fff 0 11px, transparent 12px), linear-gradient(#0F4C5C 28%,#fff 28%); }
+  .tpl-b i.m-cards { background: linear-gradient(#fff,#fff) 6px 6px/66px 24px no-repeat, linear-gradient(#fff,#fff) 6px 36px/38px 40px no-repeat, linear-gradient(#fff,#fff) 50px 36px/22px 28px no-repeat, #E9EDF4; }
+  .tpl-b i.m-graphite { background: linear-gradient(225deg,#E3B341 14%,transparent 14%), linear-gradient(#1E2329 36%,#fff 36%); }
+  .tpl-b i.m-frame { background: radial-gradient(circle at 50% 22%, #C9A9AE 0 9px, transparent 10px), #FCFAF6; box-shadow: inset 0 0 0 4px #FCFAF6, inset 0 0 0 5px #7A1F2B, 0 0 0 1px var(--soft-2); }
+  .tpl-b.on i.m-frame { box-shadow: inset 0 0 0 4px #FCFAF6, inset 0 0 0 5px #7A1F2B, 0 0 0 3px var(--fg); }
 </style>
 </head>
 <body>
   <div class="wrap">
     <div class="top"><a class="back" href="index.html">← В приложение</a></div>
     <h1>Конструктор резюме</h1>
-    <div class="lead">Заполни поля — резюме соберётся по фирменному шаблону AMORE. Скачай PDF или картинкой и прикладывай к письмам работодателям.</div>
+    <div class="lead">Заполни поля и выбери шаблон — резюме соберётся само. Скачай PDF или картинкой и прикладывай к письмам работодателям.</div>
 
     <div class="fp-prog" id="fp-prog" style="display:none"><b id="fp-title"></b><span id="fp-sub"></span><div class="fp-track"><div class="fp-fill" id="fp-fill"></div></div></div>
 
@@ -155,6 +300,10 @@
       <div id="edus"></div>
       <button class="additem" onclick="addEdu()">+ Добавить</button>
     </div>
+
+    <div class="preview-label">Шаблон</div>
+    <div class="tpl-row" id="tpl-row"></div>
+    <div class="hint" id="tpl-hint" style="display:none;text-align:left;margin:0 4px">Шаблон сменён. Чтобы в отклики ушёл новый вид, сохрани резюме кнопкой внизу.</div>
 
     <div class="preview-label">Предпросмотр</div>
     <div class="stage" id="stage">
@@ -343,10 +492,116 @@
   window.delEdu=function(i){ data.edus.splice(i,1); renderEdus(); saveState(); render(); };
   window.setEdu=function(i,k,v){ data.edus[i][k]=v; saveState(); render(); };
 
+  /* ---------- шаблоны резюме ---------- */
+  var TPLS=[['amore','Морской'],['wave','Волна'],['cards','Карточки'],['graphite','Графит'],['frame','Рамка']];
+  var TPL_FONT={ wave:'Archivo:wght@400;600;800', cards:'IBM+Plex+Sans:wght@400;500;700', frame:'Source+Serif+4:ital,wght@0,400;0,600;0,700;1,400' };
+  function tplOk(t){ for(var i=0;i<TPLS.length;i++){ if(TPLS[i][0]===t) return true; } return false; }
+  // шрифт подключаем только для выбранного шаблона: при сборке PDF все подключённые шрифты вшиваются в файл
+  function loadTplFont(){
+    var st=document.getElementById('tpl-font');
+    if(!st){ st=document.createElement('style'); st.id='tpl-font'; document.head.appendChild(st); }
+    var f=TPL_FONT[data.tpl];
+    var css=f?"@import url('https://fonts.googleapis.com/css2?family="+f+"&display=swap');":'';
+    if(st.textContent!==css) st.textContent=css;
+    try{ if(document.fonts&&document.fonts.ready) document.fonts.ready.then(function(){ setTimeout(fitScale,50); }); }catch(e){}
+  }
+  function renderTplRow(){
+    var el=document.getElementById('tpl-row'); if(!el) return;
+    el.innerHTML=TPLS.map(function(t){ return '<button class="tpl-b'+(data.tpl===t[0]?' on':'')+'" onclick="setTpl(\''+t[0]+'\')"><i class="m-'+t[0]+'"></i>'+t[1]+'</button>'; }).join('');
+  }
+  window.setTpl=function(t){
+    if(!tplOk(t)||data.tpl===t) return;
+    data.tpl=t; loadTplFont(); renderTplRow(); render();
+    var h=document.getElementById('tpl-hint'); if(h) h.style.display='block';
+  };
+  var ICONS={
+    phone:'<path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/>',
+    mail:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/>',
+    pin:'<path d="M12 21s7-6.2 7-11a7 7 0 0 0-14 0c0 4.8 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/>',
+    home:'<path d="M4 11l8-7 8 7v9H4z"/><path d="M10 20v-6h4v6"/>',
+    globe:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.5 3 14.5 0 18M12 3c-3 3.5-3 14.5 0 18"/>',
+    cal:'<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/>',
+    work:'<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2M3 13h18"/>',
+    cap:'<path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11.5V16c2 2 10 2 12 0v-4.5"/>',
+    lang:'<path d="M4 5h9M8.5 3v2M6 5c0 4 3 7 6 8M11 5c0 4-3 7-7 8M13 21l4-10 4 10M14.500 18h5"/>',
+    user:'<circle cx="12" cy="8" r="4"/><path d="M4 21c1-5 4-7 8-7s7 2 8 7"/>'
+  };
+  function ic(n){ return '<svg class="i" viewBox="0 0 24 24">'+ICONS[n]+'</svg>'; }
+  function capL(s){ s=String(s||''); return s.charAt(0)+s.slice(1).toLowerCase(); }
+  function phTag(r){ return data.photo ? '<img class="cvp" data-r="'+r+'" src="'+data.photo+'">' : '<div class="cvp cvp0"></div>'; }
+  function nmSize(base){ var n=(data.name||'').length; return Math.round(base*(n>30?0.68:(n>21?0.82:1))); }
+  function tplData(){
+    return {
+      E: data.exps.filter(function(x){return x.v||x.py1;}).map(function(x){ return {p:esc(periodText(x.pm1,x.py1,x.pm2,x.py2)), y:esc(x.py1||''), t:esc(x.v), r:esc(x.r)}; }),
+      D: data.edus.filter(function(x){return x.v||x.py1;}).map(function(x){ return {p:esc(periodText(x.pm1,x.py1,x.pm2,x.py2)), y:esc(x.py1||''), t:esc(x.v), r:''}; }),
+      G: data.langs.filter(function(x){return x.n;}).map(function(x){ return {n:esc(x.n), s:Math.max(0,Math.min(5,parseInt(x.s,10)||0))}; })
+    };
+  }
+  function rep5(n, on, off){ var h=''; for(var i=1;i<=5;i++) h+=(i<=n?on:off); return h; }
+  function cityLine(){ return [data.city,data.citizenship].filter(function(x){return x;}).map(esc).join(', '); }
+  var TPL_RENDER={
+    wave:function(L,d){
+      var ent=function(a){ return a.map(function(x){ return '<div class="e">'+(x.p?'<div class="p">'+x.p+'</div>':'')+'<div class="t">'+x.t+'</div>'+(x.r?'<div class="r">'+x.r+'</div>':'')+'</div>'; }).join(''); };
+      var C=2*Math.PI*30;
+      var rings=d.G.map(function(g){ return '<div class="ring"><svg viewBox="0 0 78 78"><circle cx="39" cy="39" r="30" fill="none" stroke="#DCE7EA" stroke-width="8"/>'+(g.s?'<circle cx="39" cy="39" r="30" fill="none" stroke="#0F4C5C" stroke-width="8" stroke-linecap="round" stroke-dasharray="'+(C*g.s/5).toFixed(1)+' '+C.toFixed(1)+'" transform="rotate(-90 39 39)"/>':'')+'<text x="39" y="45" text-anchor="middle" font-family="Archivo, Manrope, sans-serif" font-weight="800" font-size="17" fill="#0F4C5C">'+g.s+'/5</text></svg>'+g.n+'</div>'; }).join('');
+      var ir=function(i,k,v){ return v?'<div class="ir">'+ic(i)+'<div><b>'+k+'</b><span class="v">'+esc(v)+'</span></div></div>':''; };
+      var box=ir('cal',L.birth,data.birth)+ir('home',L.address,data.address)+ir('pin',L.city,data.city)+ir('globe',L.citizenship,data.citizenship);
+      var chip=function(i,v){ return v?'<div class="chip">'+ic(i)+esc(v)+'</div>':''; };
+      return '<div class="band"><i class="o1"></i><i class="o2"></i><div class="nm"><h1 style="font-size:'+nmSize(40)+'px">'+esc(data.name)+'</h1>'+(data.citizenship?'<div class="tag">'+ic('globe')+esc(data.citizenship)+'</div>':'')+'</div>'
+        +'<svg class="w" viewBox="0 0 794 70" preserveAspectRatio="none"><path d="M0 40 C120 0 240 70 400 38 S 680 10 794 44 V70 H0z" fill="#fff"/><path d="M0 40 C120 0 240 70 400 38 S 680 10 794 44" fill="none" stroke="#E9B872" stroke-width="4"/></svg></div>'
+        +'<div class="pw">'+phTag('c')+'</div>'
+        +'<div class="chips">'+chip('phone',data.phone)+chip('mail',data.email)+chip('pin',data.city)+'</div>'
+        +'<div class="body"><div><div class="sec"><h2><span>'+ic('work')+'</span>'+capL(L.exp)+'</h2><div class="tl">'+ent(d.E)+'</div></div>'
+        +'<div class="sec"><h2><span>'+ic('cap')+'</span>'+capL(L.edu)+'</h2><div class="tl">'+ent(d.D)+'</div></div></div>'
+        +'<div><div class="sec"><h2><span>'+ic('lang')+'</span>'+capL(L.lang)+'</h2><div class="rings">'+rings+'</div></div>'+(box?'<div class="box">'+box+'</div>':'')+'</div></div>';
+    },
+    cards:function(L,d){
+      var ent=function(a){ return a.map(function(x,i){ return '<div class="e'+(i?'':' first')+'"><div class="p">'+(x.y?'<b>'+x.y+'</b>':'')+x.p+'</div><div><div class="t">'+x.t+'</div>'+(x.r?'<div class="r">'+x.r+'</div>':'')+'</div></div>'; }).join(''); };
+      var cg=function(i,v){ return v?'<div><span class="sq">'+ic(i)+'</span>'+esc(v)+'</div>':''; };
+      var ir=function(i,k,v){ return v?'<div class="ir"><span class="sq">'+ic(i)+'</span><div><b>'+k+'</b><span class="v">'+esc(v)+'</span></div></div>':''; };
+      var pers=ir('globe',L.citizenship,data.citizenship)+ir('home',L.address,data.address)+ir('pin',L.city,data.city);
+      var lg=d.G.map(function(g){ return '<div class="lg">'+g.n+'<div class="seg5">'+rep5(g.s,'<i class="f"></i>','<i></i>')+'</div></div>'; }).join('');
+      return '<div class="card head"><div class="pw">'+phTag('28')+'</div><div style="min-width:0"><h1 style="font-size:'+nmSize(36)+'px">'+esc(data.name)+'</h1><div class="ul"></div><div class="cg">'+cg('phone',data.phone)+cg('pin',cityLine())+cg('mail',data.email)+cg('cal',data.birth)+'</div></div></div>'
+        +'<div class="grid"><div class="col"><div class="card"><h2><span class="sq">'+ic('work')+'</span>'+capL(L.exp)+'</h2>'+ent(d.E)+'</div>'
+        +'<div class="card"><h2><span class="sq">'+ic('cap')+'</span>'+capL(L.edu)+'</h2>'+ent(d.D)+'</div></div>'
+        +'<div class="col"><div class="card"><h2><span class="sq">'+ic('lang')+'</span>'+capL(L.lang)+'</h2>'+lg+'</div>'
+        +(pers?'<div class="card"><h2><span class="sq">'+ic('user')+'</span>'+capL(L.personal)+'</h2>'+pers+'</div>':'')+'</div></div>';
+    },
+    graphite:function(L,d){
+      var ent=function(a){ return a.map(function(x){ return '<div class="e"><div class="p">'+x.p+'</div><div><div class="t">'+x.t+'</div>'+(x.r?'<div class="r">'+x.r+'</div>':'')+'</div></div>'; }).join(''); };
+      var ig=function(i,k,v){ return v?'<div>'+ic(i)+'<span><b>'+k+'</b>'+esc(v)+'</span></div>':''; };
+      var lg=d.G.map(function(g){ return '<div class="lg"><span>'+g.n+'</span><span class="dm">'+rep5(g.s,'<i class="f"></i>','<i></i>')+'</span></div>'; }).join('');
+      return '<div class="gtop"><div class="hd"><div class="pw">'+phTag('c')+'</div><div style="min-width:0"><h1 style="font-size:'+nmSize(40)+'px">'+esc(data.name)+'</h1><div class="gl"></div></div></div>'
+        +'<div class="ig">'+ig('phone',L.phone,data.phone)+ig('mail',L.email,data.email)+ig('cal',L.birth,data.birth)+ig('pin',L.city,data.city)+ig('home',L.address,data.address)+ig('globe',L.citizenship,data.citizenship)+'</div></div>'
+        +'<div class="body"><div><div class="sec"><h2><i></i>'+L.exp+'<u></u></h2>'+ent(d.E)+'</div><div class="sec"><h2><i></i>'+L.edu+'<u></u></h2>'+ent(d.D)+'</div></div>'
+        +'<div><div class="lbox"><h2><i></i>'+L.lang+'</h2>'+lg+'</div></div></div>';
+    },
+    frame:function(L,d){
+      var ent=function(a){ return a.map(function(x){ return '<div class="e"><div class="p">'+x.p+'</div><div><div class="t">'+x.t+'</div>'+(x.r?'<div class="r">'+x.r+'</div>':'')+'</div></div>'; }).join(''); };
+      var ct=function(i,v){ return v?'<span>'+ic(i)+esc(v)+'</span>':''; };
+      var kv=function(k,v){ return v?'<div><b>'+k+'</b>'+esc(v)+'</div>':''; };
+      var pers=kv(L.birth,data.birth)+kv(L.citizenship,data.citizenship)+kv(L.address,data.address)+kv(L.city,data.city);
+      var lg=d.G.map(function(g){ return '<div>'+g.n+'<span class="dt">'+rep5(g.s,'<i class="f"></i>','<i></i>')+'</span></div>'; }).join('');
+      var h2=function(s){ return '<h2><u></u>'+s+'<u></u></h2>'; };
+      return '<div class="f1"></div><div class="f2"></div><span class="cr" style="left:9px;top:9px"><i></i></span><span class="cr" style="right:9px;top:9px"><i></i></span><span class="cr" style="left:9px;bottom:9px"><i></i></span><span class="cr" style="right:9px;bottom:9px"><i></i></span>'
+        +'<div class="in"><div class="pw">'+phTag('c')+'</div><h1 style="font-size:'+nmSize(42)+'px">'+esc(data.name)+'</h1><div class="orn"><u></u><i></i><u></u></div>'
+        +'<div class="ct">'+ct('phone',data.phone)+ct('mail',data.email)+ct('pin',cityLine())+'</div>'
+        +(pers?h2(L.personal)+'<div class="kv">'+pers+'</div>':'')
+        +h2(L.exp)+ent(d.E)+h2(L.edu)+ent(d.D)+h2(L.lang)+'<div class="lgs">'+lg+'</div></div>';
+    }
+  };
+
   /* ---------- сборка резюме ---------- */
   function stars(n){ var h=''; for(var i=1;i<=5;i++) h+='<span class="'+(i<=n?'cv-star-f':'cv-star-e')+'">★</span>'; return h; }
   function render(){
     var L=LABELS[data.lang];
+    var _paper=document.getElementById('cv-paper');
+    if(data.tpl && data.tpl!=='amore' && TPL_RENDER[data.tpl]){
+      _paper.className='tn t-'+data.tpl;
+      _paper.innerHTML=TPL_RENDER[data.tpl](L, tplData());
+      saveState(); fitScale(); return;
+    }
+    _paper.className='';
     var ph = data.photo ? '<img class="cv-photo" src="'+data.photo+'">' : '<div class="cv-photo"></div>';
     var info='';
     if(data.name) info+='<div class="cv-irow"><div class="cv-ico">👤</div><div><div class="cv-ik">'+L.name+'</div><div class="cv-iv">'+esc(data.name)+'</div></div></div>';
@@ -415,7 +670,8 @@
     var prev=scaler.style.transform; scaler.style.transform='none';
     showBusy();
     // Фото рисуем на холст сами: WebKit (Telegram на iPhone) теряет <img> при снимке через html-to-image.
-    var phEl=paper.querySelector('img.cv-photo');
+    var phEl=paper.querySelector('img.cv-photo, img.cvp');
+    var phNew=!!(phEl && phEl.className==='cvp'), phR=phNew?(phEl.getAttribute('data-r')||'c'):'c';
     var phRect=null;
     if(phEl && data.photo){ var pr=paper.getBoundingClientRect(), r=phEl.getBoundingClientRect(); phRect={x:r.left-pr.left, y:r.top-pr.top, w:r.width, h:r.height}; }
     function paintPhoto(canvas, next){
@@ -427,9 +683,13 @@
           var x=phRect.x*k, y=phRect.y*k, w=phRect.w*k, h=phRect.h*k, cx=x+w/2, cy=y+h/2, rad=Math.min(w,h)/2;
           // object-fit: cover
           var sr=Math.max(w/im.width, h/im.height), sw=w/sr, sh=h/sr, sx=(im.width-sw)/2, sy=(im.height-sh)/2;
-          ctx.save(); ctx.beginPath(); ctx.arc(cx,cy,rad,0,Math.PI*2); ctx.closePath(); ctx.clip();
+          ctx.save(); ctx.beginPath();
+          if(phR==='c'){ ctx.arc(cx,cy,rad,0,Math.PI*2); }
+          else { var rr=Math.min(parseFloat(phR)*k||0, w/2, h/2); ctx.moveTo(x+rr,y); ctx.arcTo(x+w,y,x+w,y+h,rr); ctx.arcTo(x+w,y+h,x,y+h,rr); ctx.arcTo(x,y+h,x,y,rr); ctx.arcTo(x,y,x+w,y,rr); }
+          ctx.closePath(); ctx.clip();
           ctx.drawImage(im, sx, sy, sw, sh, x, y, w, h); ctx.restore();
-          ctx.beginPath(); ctx.arc(cx,cy,rad-1.5*k,0,Math.PI*2); ctx.lineWidth=3*k; ctx.strokeStyle='#ffffff'; ctx.stroke();
+          // у новых шаблонов кольцо вокруг фото нарисовано обёрткой, у «Морского» — белой обводкой самого фото
+          if(!phNew){ ctx.beginPath(); ctx.arc(cx,cy,rad-1.5*k,0,Math.PI*2); ctx.lineWidth=3*k; ctx.strokeStyle='#ffffff'; ctx.stroke(); }
         }catch(e){ console.log('paintPhoto',e); }
         next(canvas);
       };
@@ -674,7 +934,7 @@
       cvStore(b64, name, 'из конструктора');
       btn.textContent='Отправляю…';
       fetch(BACKEND_URL+'/freePack',{method:'POST',headers:{'Content-Type':'application/json'},
-        body:JSON.stringify({ initData: tg?tg.initData:'', cvBase64:b64, cvName:name, name:String(data.name).trim(), email:String(data.email).trim(), dir:FP_DIR })})
+        body:JSON.stringify({ initData: tg?tg.initData:'', cvBase64:b64, cvName:name, name:String(data.name).trim(), email:String(data.email).trim(), dir:FP_DIR, docs:(function(){ try{ return (JSON.parse(localStorage.getItem('amore_fn_state')||'{}').documents)||''; }catch(e){ return ''; } })() })})
         .then(function(r){return r.json();}).then(function(d){
           if(!d||!d.ok){ fail(d&&d.error); return; }
           try{ localStorage.setItem('amore_free_pack','1'); }catch(e){}
@@ -689,7 +949,7 @@
       h+='<h3>Резюме у ментора</h3><p>Он посмотрит его и напишет тебе в Telegram. Обычно это занимает день-два.</p>';
     } else {
       var n=(d.targets||[]).length;
-      h+='<h3>'+(d.already?'Твои отклики уже ушли':'Отклики уходят: '+n)+'</h3><p>Письма с твоим резюме отправляются этим компаниям. Когда кто-то ответит, бот напишет тебе, а письмо появится в приложении.</p>';
+      h+='<h3>'+(d.already?(d.added?'Резюме уходит ещё: '+n:'Твои отклики уже ушли'):'Отклики уходят: '+n)+'</h3><p>Письма с твоим резюме отправляются этим компаниям. Когда кто-то ответит, бот напишет тебе, а письмо появится в приложении.</p>';
       (d.targets||[]).forEach(function(t){ h+='<div class="fp-co">'+fpEsc(t.company)+(t.country?'<small>'+fpEsc(t.country)+'</small>':'')+'</div>'; });
       h+='<p style="margin-top:10px">Отвечают не все и не сразу. Как только придёт ответ, бот напишет.</p>';
     }
@@ -710,6 +970,15 @@
   document.addEventListener('visibilitychange', function(){ if(document.visibilityState==='hidden') saveNow(); });
   window.addEventListener('blur', saveNow);
   loadState();
+  // шаблон: у кого резюме уже заполнено — остаётся прежний «Морской»; новому человеку выпадает случайный,
+  // чтобы работодателю не приходили сотни одинаковых резюме
+  (function(){
+    if(!tplOk(data.tpl)){
+      var has=!!(data.name||data.email||data.phone||(data.exps||[]).some(function(x){return x&&x.v;}));
+      data.tpl = has ? 'amore' : TPLS[Math.floor(Math.random()*TPLS.length)][0];
+    }
+    loadTplFont();
+  })();
   function applyDataToForm(){
     ['name','address','city','citizenship','phone','email'].forEach(function(k){ var el=document.getElementById('f-'+k); if(el) el.value=data[k]||''; });
     (function(){ var el=document.getElementById('f-birth'); if(el){ if(data.birth){ var p=String(data.birth).split('.'); if(p.length===3) el.value=p[2]+'-'+p[1]+'-'+p[0]; } else el.value=''; } })();
@@ -730,6 +999,8 @@
         if(!data.photo && d.data.photo){ data.photo=d.data.photo; saveNow(); var _pv=document.getElementById('ph-prev'); if(_pv) _pv.src=data.photo; render(); }
         if(localEmpty || srvTs>localTs+5000){
           for(var k in d.data){ if(Object.prototype.hasOwnProperty.call(d.data,k)) data[k]=d.data[k]; }
+          if(!tplOk(d.data.tpl)) data.tpl='amore'; // резюме собрано до появления шаблонов
+          loadTplFont(); renderTplRow();
           saveNow(); applyDataToForm();
           if(data.photo && data.photo.length>300000){ shrinkPhoto(data.photo, function(u){ data.photo=u; saveState(); applyDataToForm(); }); }
           var st=document.getElementById('cv-current');
@@ -742,7 +1013,7 @@
   document.getElementById('lng-no').className=data.lang==='no'?'on':'';
   document.getElementById('lng-en').className=data.lang==='en'?'on':'';
   if(data.photo){ var _pv=document.getElementById('ph-prev'); if(_pv) _pv.src=data.photo; }
-  renderLangs(); renderExps(); renderEdus(); render();
+  renderTplRow(); renderLangs(); renderExps(); renderEdus(); render();
 
   // гостевой режим: водяной знак на превью + замок на скачивание
   if(!IS_MEMBER){
