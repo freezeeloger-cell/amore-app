@@ -3530,8 +3530,9 @@ var TRIBUTE_MASS_URL = "https://t.me/tribute/app?startapp=s113I";
           if(window.__goPlan){ var gp=window.__goPlan; window.__goPlan=null; setTimeout(function(){ if(fnAllowed()) showFunnelFromBot(gp); else if(isMember) switchView('path'); }, 550); }
           if(window.__goView){ var _gv=window.__goView; window.__goView=''; if(_gv==='contacts') setTimeout(function(){ switchView('contacts'); }, 500); else setTimeout(function(){ try{ renderHome(); }catch(e){} }, 300); }
           if(window.__goJobs){ window.__goJobs=false; setTimeout(function(){ if(fnAllowed()) showJobsQuick('jobs'); }, 550); }
-          if(window.__goStep){ var gs=window.__goStep; window.__goStep=0; setTimeout(function(){ goPathStep(gs); }, 500); }
-          if(window.__goPay){ window.__goPay=false; _lastLock='bot_offer'; setTimeout(function(){ if(isTrial) trialUpsell('bot'); else if(!isMember && guestConfirmed){ if(fnOfferSeen()) paySheet(); else showFunnelFromReminder(); } }, 700); } });
+          // гостю кнопки «Шаг n» из старых сообщений бота открывают новый путь (резюме и отклики), участнику — его шаг
+          if(window.__goStep){ var gs=window.__goStep; window.__goStep=0; setTimeout(function(){ if(fnAllowed()) showJobsQuick('bot'); else goPathStep(gs); }, 500); }
+          if(window.__goPay){ window.__goPay=false; _lastLock='bot_offer'; setTimeout(function(){ if(isTrial) trialUpsell('bot'); else if(!isMember && guestConfirmed){ paySheet(); } }, 700); } });
     })();
   </script>
 </body>
