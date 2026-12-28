@@ -2171,11 +2171,10 @@ var TRIBUTE_MASS_URL = "https://t.me/tribute/app?startapp=s113I";
       fnQuick=true; fnState=fnLoadState(); if(dir && FN_DIR[dir]) fnState.direction=dir;
       fnLeadSent=false; fnFromBot=(from==='bot');
       track('fn_show',{from:from||'app',dir:fnState.direction||'',q:1});
-      var qs=document.querySelector('#fn-q1 .fn-qs'); if(qs) qs.textContent='Два вопроса, и твоё резюме уйдёт работодателям, которые сейчас набирают.';
+      var qs=document.querySelector('#fn-q1 .fn-qs'); if(qs) qs.textContent='Один вопрос, и твоё резюме уйдёт работодателям, которые сейчас набирают.';
       ['fn-g1','fn-g3'].forEach(function(id){var e=document.getElementById(id);if(e)e.style.width='0';});
       document.getElementById('funnel').className='fn-overlay on';
       if(!fnState.direction) fnGo('q1');
-      else if(fnState.documents!=='yes' && fnState.documents!=='no'){ fnSaveState(); fnGo('qd'); }
       else { fnSaveState(); fnMentor(); }
     }
     function fnQuickGo(){
@@ -2235,7 +2234,7 @@ var TRIBUTE_MASS_URL = "https://t.me/tribute/app?startapp=s113I";
       fnState[key]=val; track('fn_pick',{k:key,v:val}); hap('select');
       var box=el.parentNode; box.querySelectorAll('.fn-opt').forEach(function(o){o.className='fn-opt';}); el.className='fn-opt fn-sel';
       setTimeout(function(){
-        if(fnQuick){ fnSaveState(); if(key==='direction') fnGo('qd'); else fnMentor(); return; }
+        if(fnQuick){ fnSaveState(); fnMentor(); return; }
         if(key==='direction')fnGo('q2');
         else { fnSaveState(); fnGo('analyze'); setTimeout(fnPlan,1300); }
       },300);
@@ -2441,7 +2440,7 @@ var TRIBUTE_MASS_URL = "https://t.me/tribute/app?startapp=s113I";
       if(im) openImg(im);
     };
     window.fnCommit=function(){ if(fnQuick){ fnQuickGo(); return; } track('fn_step',{s:'commit'}); fnGo('commit'); };
-    window.fnMentorBack=function(){ fnGo(fnQuick?'qd':'result'); };
+    window.fnMentorBack=function(){ fnGo(fnQuick?'q1':'result'); };
     window.fnYes=function(){ track('fn_yes'); hap('select'); fnMatch(); };
     // Подборка под человека перед ценой. Для замывки и яхт контактов в базе нет — туда ведёт ментор, экран пропускаем.
     var fnMatchShown=false;
