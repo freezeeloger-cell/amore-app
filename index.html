@@ -2191,7 +2191,8 @@ var TRIBUTE_MASS_URL = "https://t.me/tribute/app?startapp=s113I";
           if(d&&d.ok&&d.none){ try{ localStorage.removeItem('amore_free_pack'); }catch(e){} showJobsQuick('jobs'); return; }
           var a=(d&&d.ok&&d.added)||[];
           track('jobs_more',{n:a.length});
-          if(a.length) popup('Готово. Твоё резюме ушло ещё '+a.length+' '+(a.length===1?'работодателю':'работодателям')+':\n'+a.map(function(x){return '• '+x.company;}).join('\n')+'\n\nКогда ответят, бот напишет.');
+          if(a.length && d.again) popup('Готово. Резюме отправлено ещё раз:\n'+a.map(function(x){return '• '+x.company;}).join('\n')+'\n\nБот напишет тебе в Telegram.');
+          else if(a.length) popup('Готово. Твоё резюме ушло ещё '+a.length+' '+(a.length===1?'работодателю':'работодателям')+':\n'+a.map(function(x){return '• '+x.company;}).join('\n')+'\n\nКогда ответят, бот напишет.');
           else popup('Твоё резюме уже у всех работодателей, которые сейчас набирают по твоему направлению. Ответы придут в бот.');
         }).catch(function(){ popup('Нет связи с сервером, попробуй ещё раз.'); });
     }
