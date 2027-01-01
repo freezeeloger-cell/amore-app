@@ -1717,7 +1717,7 @@ var TRIBUTE_MASS_URL = "https://t.me/tribute/app?startapp=s113I";
     };
     window.applyFromVac=function(i){
       var v=VACANCIES[i];
-      window.__curContact={ email:v.email||'', vacId:(v.id!=null?v.id:null), company:v.company||v.role||'', vessel:'', hasEmail:!!(v.email||v.hasEmail) };
+      window.__curContact={ email:v.email||'', vacId:(v.id!=null?v.id:null), vacKey:(v.key||''), company:v.company||v.role||'', vessel:'', hasEmail:!!(v.email||v.hasEmail) };
       openApply();
     };
     function vacCard(v){
@@ -2801,7 +2801,7 @@ var TRIBUTE_MASS_URL = "https://t.me/tribute/app?startapp=s113I";
       (function(){
         var mb=document.getElementById('massbar'); if(!mb)return;
         var mail=list.filter(function(c){return c.hasEmail&&c.email&&(isMember||!c.locked);}).length;
-        if(mail<2){ mb.innerHTML=''; return; }
+        if(mail<2 && !isMember){ mb.innerHTML=''; return; }   // участнику карточка нужна всегда: в ней подключается и включается автопилот
         var ico,t,sub,cta,lock;
         if(!isMember){
           lock=true; ico='🔒'; t='Массовая рассылка резюме';
@@ -2957,6 +2957,7 @@ var TRIBUTE_MASS_URL = "https://t.me/tribute/app?startapp=s113I";
       var btn=document.getElementById('apply-send'); btn.textContent='Отправляю…'; btn.disabled=true;
       var payload={ initData: tg?tg.initData:'', to:c.email||'', replyTo:reply, subject:subj, text:body };
       if(c.vacId!=null) payload.vacId=c.vacId;
+      if(c.vacKey) payload.vacKey=c.vacKey;   // постоянный номер: отклик уйдёт именно этой вакансии, даже если список успел измениться
       if(cvB64&&cvName){ payload.cvBase64=cvB64; payload.cvName=cvName; }
       fetch(BACKEND_URL+'/sendApplication',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)})
         .then(function(r){return r.json();})
@@ -3090,19 +3091,12 @@ var TRIBUTE_MASS_URL = "https://t.me/tribute/app?startapp=s113I";
       var list=massRemaining();
       var totalMail=filtered().filter(function(c){return c.hasEmail&&c.email;}).length;
       var sheet=document.getElementById('sheet');
-      if(list.length===0){
-        var msg = totalMail>0
-          ? 'Ты уже разослал резюме всем работодателям из базы по текущему фильтру. Когда появятся новые — сможешь отправить и им.'
-          : 'В текущем фильтре нет работодателей с почтой. Убери фильтры или поменяй направление.';
-        sheet.innerHTML='<div class="grip"></div><div style="text-align:center;padding:24px 8px"><div style="font-size:44px">✅</div><div style="font-size:18px;font-weight:800;margin:10px 0 6px">Все обработаны</div><div style="font-size:13px;color:var(--fg2);line-height:1.55">'+msg+'</div><div class="close" onclick="closeModal()">Закрыть</div></div>';
-        return;
-      }
       var cvB64='', cvName='';
       try{ cvB64=localStorage.getItem('amore_cv_b64')||''; cvName=localStorage.getItem('amore_cv_name')||''; }catch(e){}
       var reply=''; try{ reply=localStorage.getItem('amore_reply_email')||''; }catch(e){}
       var lang=(loadApply().lang)||'en'; var tpl=massTemplate(lang);
       var h='<div class="grip"></div><div class="det-title">🚀 Массовая рассылка резюме</div>';
-      h+='<div class="det-sub">Осталось '+list.length+' работодателей — очередь продолжится с места, где встала</div>';
+      h+='<div class="det-sub">'+(list.length>0 ? 'Открытых контактов, которым ты ещё не писал: '+list.length : (totalMail>0 ? 'Всем открытым контактам ты уже написал. Новые открываются каждый день.' : 'Ты ещё не открыл ни одного контакта с почтой.'))+'</div>';
       if(!cvB64||!cvName){
         h+='<div class="ml-note">⚠️ Сначала собери резюме: Профиль → «Моё резюме» → «Сохранить для откликов». Оно приложится к каждому письму.</div>';
         h+='<button class="btn btn-gold" style="margin-top:10px" onclick="closeModal();openResume()">Собрать резюме</button>';
@@ -3114,8 +3108,11 @@ var TRIBUTE_MASS_URL = "https://t.me/tribute/app?startapp=s113I";
       h+='<label class="ml-lbl">Тема (можно вставить {company})</label><input class="ml-in" id="mass-subj" value="'+esc(tpl.subj)+'">';
       h+='<label class="ml-lbl">Текст письма (можно вставить {company})</label><textarea class="ml-ta" id="mass-body" rows="8">'+esc(tpl.body)+'</textarea>';
       h+='<div class="ml-note">Если не менять стандартный текст, формулировки в каждом письме будут немного разными: так отклики не выглядят рассылкой. Что именно ушло, видно во «Входящих».</div>';
-      h+='<div class="ml-note">Письма уходят по одному с паузой. За день уходит до 15 писем, кому уже отправляли — пропускаются. Продолжишь завтра с того же места. Статусы — в «Мои отклики».</div>';
-      h+='<button class="btn btn-gold" style="margin-top:12px" onclick="startMassApply()">Разослать (осталось '+list.length+') →</button>';
+      if(list.length>0){
+        h+='<div class="ml-note">Письма уходят по одному с паузой. За день уходит до 15 писем, кому уже отправляли — пропускаются. Продолжишь завтра с того же места. Статусы — в «Мои отклики».</div>';
+        h+='<button class="btn btn-gold" style="margin-top:12px" onclick="startMassApply()">Разослать открытым контактам: '+list.length+' →</button>';
+      }
+      h+='<div class="ml-note">Автопилот от открытых контактов не зависит: он идёт по всей базе сам, до 15 писем каждое утро.'+(list.length>0?'':' Вручную можно разослать только тем, кого ты открыл в базе.')+'</div>';
       h+='<div class="ap-box" id="ap-box"><div class="ap-spin-mini"></div> Проверяю автопилот…</div>';
       h+='<div class="close" onclick="closeModal()">Отмена</div>';
       sheet.innerHTML=h;
@@ -3481,6 +3478,7 @@ var TRIBUTE_MASS_URL = "https://t.me/tribute/app?startapp=s113I";
         if(sp==='story_reply') setTimeout(function(){ shareStory('reply','Мне ответил работодатель! Ищу работу в море через AMORE'); }, 900);
         if(sp==='story_offer') setTimeout(function(){ shareStory('offer','Получил оффер на судно! Спасибо AMORE'); }, 900);
         if(sp==='path') window.__openPath=true;
+        if(sp==='vacancies'){ window.__goView='vacancies'; window.__deepLink=true; }
         if(sp==='pay'){ window.__goPay=true; window.__deepLink=true; }
         if(sp==='inbox'||sp==='inbox_auto'){ window.__goInbox=(sp==='inbox_auto'?'auto':'live'); window.__deepLink=true; }
         try{ if(new URLSearchParams(location.search).get('go')==='inbox'){ window.__goInbox='live'; window.__deepLink=true; } }catch(e){}
@@ -3528,7 +3526,7 @@ var TRIBUTE_MASS_URL = "https://t.me/tribute/app?startapp=s113I";
           renderHome(); loadVacancies(); updateSplashBtn(); pulseLoad(); setTimeout(function(){ if(CONTACTS.length===0) loadContacts(true); }, 800); if(window.__openPath&&isMember){ window.__openPath=false; setTimeout(function(){ switchView('path'); }, 400); }
           if(window.__goInbox){ inboxTab=window.__goInbox; window.__goInbox=null; setTimeout(function(){ switchView('inbox'); }, 500); } else { setTimeout(function(){ inboxLoad(function(){ if(curV==='home') renderHome(); }); }, 1200); }
           if(window.__goPlan){ var gp=window.__goPlan; window.__goPlan=null; setTimeout(function(){ if(fnAllowed()) showFunnelFromBot(gp); else if(isMember) switchView('path'); }, 550); }
-          if(window.__goView){ var _gv=window.__goView; window.__goView=''; if(_gv==='contacts') setTimeout(function(){ switchView('contacts'); }, 500); else setTimeout(function(){ try{ renderHome(); }catch(e){} }, 300); }
+          if(window.__goView){ var _gv=window.__goView; window.__goView=''; if(_gv==='contacts'||_gv==='vacancies') setTimeout(function(){ switchView(_gv); }, 500); else setTimeout(function(){ try{ renderHome(); }catch(e){} }, 300); }
           if(window.__goJobs){ window.__goJobs=false; setTimeout(function(){ if(fnAllowed()) showJobsQuick('jobs'); }, 550); }
           // гостю кнопки «Шаг n» из старых сообщений бота открывают новый путь (резюме и отклики), участнику — его шаг
           if(window.__goStep){ var gs=window.__goStep; window.__goStep=0; setTimeout(function(){ if(fnAllowed()) showJobsQuick('bot'); else goPathStep(gs); }, 500); }
